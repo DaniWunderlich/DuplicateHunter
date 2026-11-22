@@ -1,0 +1,24 @@
+export type Language = 'de' | 'en';
+export type Mode = 'storage' | 'duplicates' | 'files';
+export type Page = 'scan' | 'treemap' | 'duplicates' | 'settings';
+export type NativePath = { display: string };
+export type FileEntry = { id: string; path: NativePath; name: NativePath; size: string; status: string; full_hash: string | null; filesystem_identity: {volume: string; index: string} | null };
+export type TreeNode = { id: string; label: string; kind: 'root' | 'directory' | 'file'; file_id: string | null; total_size: string; file_count: string; duplicate_bytes: string; path: NativePath | null };
+export type Target = {kind: 'node'; id: string} | {kind: 'other'; member_ids: string[]};
+export type Rectangle = {target: Target; x: number; y: number; width: number; height: number; weight: string; duplicate_ratio: number};
+export type Query = { search: string; min_size: string; extension: string | null; sort: 'savings' | 'size' | 'copies'; ascending: boolean };
+export type Group = {group: {id: string; size: string; copy_count: string; physical_copy_count: string | null; potential_savings: string | null; full_hash: string; verification: string}; representative_name: string; locations: {file: FileEntry; in_scope: boolean; matches_filter: boolean}[]};
+export type Analysis = {
+  scan_id: string; scan_status: 'complete' | 'partial' | 'cancelled';
+  scan_errors: {path: NativePath; kind: string; detail: string}[];
+  navigation: {directory_id: string; selected_file_id: string | null; selected_group_id: string | null; view: 'treemap' | 'duplicates'; other_members: string[] | null};
+  selected_file: FileEntry | null; query: Query; mode: Mode;
+  breadcrumbs: {id: string; label: string; is_other: boolean}[];
+  directory: TreeNode; scope: {total_size: string; file_count: string; duplicate_bytes: string; duplicate_file_count: string};
+  children: TreeNode[]; duplicate_groups: Group[];
+  duplicate_summary: {group_count: string; duplicate_bytes: string; known_potential_savings: string; savings_complete: boolean};
+  layout: {rectangles: Rectangle[]; zero_weight_ids: string[]};
+};
+export type Status = {busy: boolean; revision: string; has_scan: boolean; error: string | null; progress: null | {stage: string; event: null | {phase: string; files_seen: string; bytes_read: string}}};
+export type Options = {mode: Mode; layout: {width: number; height: number; min_area: number}};
+export type Bridge = {invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>; subscribe(callback: (status: Status) => void): Promise<() => void>; test: boolean};
