@@ -107,8 +107,9 @@ Migration: `crates/dh-data/migrations/0001_initial.sql`, `PRAGMA user_version = 
 `scripts/test.ps1` baut das Image und führt offline im isolierten Non-root-Container aus:
 
 - `cargo fmt --all --check`
-- `cargo test --workspace --offline --locked`: 21 Analyse-, 20 Engine-, 9 Persistenz-, 12 Layout- und 22 CLI-Tests, insgesamt 84 erfolgreich.
+- `cargo test --workspace --offline --locked`: 21 Analyse-, 20 Engine-, 9 Persistenz-, 12 Layout-, 24 CLI- und 19 TUI-Tests, insgesamt 105 erfolgreich.
 - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`
+- Fünf echte Pseudoterminal-Prüfungen für interaktive Scan-/Report-Nutzung, Fehler, Demo, Abbruch und Terminalwiederherstellung; Details in [TUI.md](TUI.md).
 - Werkzeug-/Isolationsprüfung einschließlich verweigerter Schreiboperationen, unveränderter Fixture-Inhalte und tatsächlichem Docker-Inspect.
 
 Abgedeckt sind insbesondere unterschiedliche Namen, gleiche Größe mit verschiedenen Inhalten, gleiche Dateiränder mit unterschiedlichem Mittelstück, leere Dateien, 64-/128-KiB-Grenzen, mehrere/überlappende Wurzeln, leere Verzeichnisse, Symlinks/Schleifen, Hardlinks, unlesbare Dateien/Verzeichnisse, Nicht-UTF-8-Pfade, Dateiänderung/-austausch, späte Änderungen, begrenzte Parallelität, echter SIGINT-Abbruch mit Exit 130, SQLite-Rollback, fremde/neue Schemas, sprachunabhängiges JSON, lokalisierte Texte, kein Hash-Cache und Schutz der Scanquellen vor Datenbank-Schreibzugriffen.
@@ -117,4 +118,4 @@ Abgedeckt sind insbesondere unterschiedliche Namen, gleiche Größe mit verschie
 
 Hashbasierte Gleichheit ist kein mathematisch absoluter Beweis. Einsparpotenzial misst keine Dateisystem-Deduplizierung, Kompression oder tatsächlich freigebbaren Blöcke. Lesezugriffe können vom Dateisystem verwaltete Zugriffszeiten beeinflussen; die Engine schreibt weder Inhalte noch Metadaten selbst.
 
-Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt. Windows-Code, native Windows-Dateisystemsemantik und GUI-/TUI-Rendering folgen in den geplanten späteren Schritten. Die CLI-Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.
+Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; die Terminal-TUI nutzt sie seit Slice 3. Windows-Code, native Windows-Dateisystemsemantik und Desktop-GUI folgen in den geplanten späteren Schritten. Die Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.

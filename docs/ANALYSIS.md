@@ -108,4 +108,6 @@ Ungültige/mehrfache IDs, nicht endliche Farben, Farben außerhalb [0,1] und üb
 - 22 CLI-Tests: zusätzlich zur bisherigen CLI Analysefilter, Dateireveal, alle Modi, JSON-Sprachunabhängigkeit, unveränderte bisherige Reports, erhaltener Teilergebnisstatus und unveränderte SQLite-Datenbank.
 - Weiterhin 20 Engine- und 9 SQLite-Tests. **Insgesamt 84 Tests erfolgreich**, Formatierung geprüft und Clippy ohne Warnungen.
 
-Analyse nach Entfernen der gesamten künstlichen Quelle ist getestet. Text-/JSON-Demo und tatsächliche Docker-Isolation sind separat geprüft; alle zugehörigen Container wurden entfernt. GUI-/TUI-Rendering, Pixel-/Terminal-Zellrundung und native Windows-Integration bleiben Teil der späteren Slices. Der nächste Schritt ist die Ratatui-Terminaloberfläche.
+Analyse nach Entfernen der gesamten künstlichen Quelle ist getestet. Text-/JSON-Demo und tatsächliche Docker-Isolation sind separat geprüft; alle zugehörigen Container wurden entfernt.
+
+Seit Slice 3 verwendet die [Ratatui-Terminaloberfläche](TUI.md) dieselben View-Modelle. `NavigationAction::SwitchView` wechselt Treemap/Duplikatliste unter Erhalt von Verzeichnis-, „Weitere“- und Filterkontext. Terminal-Zellrundung, Tastaturfolgen und echte Terminalprozesse sind zusätzlich geprüft; aktueller Gesamtstand sind 105 Rust-Tests und fünf Pseudoterminal-Prüfungen. Desktop-GUI und native Windows-Integration bleiben offen.

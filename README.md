@@ -4,7 +4,7 @@
 
 Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien unter Windows und Linux. Eine gemeinsame Rust-Engine soll Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`) versorgen.
 
-**Stand:** Rust-Engine und CLI sind in der Docker-Sandbox implementiert und getestet: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. Gemeinsame Filter, Navigation, Verzeichniskennzahlen und Treemap-Layout für alle drei Visualisierungsmodi sind vorhanden. GUI und TUI folgen. V1 liest gescannte Dateien ausschließlich.
+**Stand:** Rust-Engine, CLI und interaktive Terminal-TUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. Die TUI bietet Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die Desktop-GUI folgt. V1 liest gescannte Dateien ausschließlich.
 
 ## Entwicklung
 
@@ -18,7 +18,7 @@ Der Befehl baut das Image, prüft Werkzeuge und Isolation und entfernt seinen Te
 
 Docker legt Images und Build-Cache in seinem eigenen Speicher ab. Die Anwendung erhält keinen Zugriff auf persönliche Host-Dateien.
 
-Anwendung einschließlich aller 84 Tests, Formatierung und Clippy prüfen:
+Anwendung einschließlich aller 105 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -36,7 +36,15 @@ Gemeinsame Analyse mit Verzeichnis-/Dateitypfilter ausprobieren; Kopien außerha
 docker compose run --rm --no-deps dev bash /opt/sandbox/analysis-demo.sh
 ```
 
-Mit zusätzlichem `--json` liefert diese Demo die gemeinsamen View-Modelle einschließlich normierter Treemap-Rechtecke. Es gibt noch keine grafische Treemap-Oberfläche.
+Mit zusätzlichem `--json` liefert diese Demo die gemeinsamen View-Modelle einschließlich normierter Treemap-Rechtecke.
+
+Interaktive Terminaloberfläche mit künstlichen Dateien starten (in einem Terminal, ohne `-T`):
+
+```powershell
+docker compose run --rm --no-deps dev bash /opt/sandbox/tui-demo.sh
+```
+
+Pfeiltasten wählen, Enter öffnet, Tab wechselt Treemap/Duplikatliste, `f` öffnet Filter, F1 die Hilfe und `q` beendet. Mit zusätzlichem `--language en` auf Englisch starten. Alle Tasten und Optionen: [Terminal-TUI](docs/TUI.md).
 
 Die Entwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Es gibt derzeit keine Freigabe für Host-Scans. Native Windows-Tests stehen noch aus.
 

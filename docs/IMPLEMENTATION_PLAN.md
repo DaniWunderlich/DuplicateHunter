@@ -14,9 +14,9 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfile und Container-Tests. Frontend, CI und Remote-Konfiguration sind noch nicht eingerichtet.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfile, Terminaloberfläche und Container-Tests. Desktop-GUI, CI und Remote-Konfiguration sind noch nicht eingerichtet.
 
-Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`.
+Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`; Terminaloberfläche: `feature/terminal-tui`.
 
 ## Slice 0 – Entwicklungsumgebung und Isolation
 
@@ -58,11 +58,15 @@ Status: am 22. November 2026 erfolgreich umgesetzt und in der Linux-Docker-Sandb
 
 Die bestehenden CLI-Reports bleiben unverändert; `report --analysis` bindet die gemeinsame Logik zusätzlich nutzbar an. Eine Text-/JSON-Demo weist Filter mit außenliegenden Kopien und normierte Rechtecke nach. Alle 84 Tests (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 22 CLI), Formatierung, Clippy und Docker-Isolation sind erfolgreich. Keine zusätzlichen externen Rust-Abhängigkeiten; bestehende Versionspins wurden beibehalten. Details stehen in [ANALYSIS.md](ANALYSIS.md).
 
-**Nächster Schritt: Slice 3 – Terminal-TUI.** GUI-/TUI-Rendering und native Windows-Abnahme sind weiterhin offen.
-
 ## Slice 3 – Terminal-TUI
 
 Ratatui/Crossterm an die vorhandene Anwendungslogik anbinden: Scanstart, Fortschritt, Abbruch, Treemap, Gruppenliste, Suche/Filter, Details, verknüpfte Navigation. Tastaturbelegung gemäß Spezifikation. Terminalzustand auch bei Fehlern wiederherstellen; kleine Terminalgrößen berücksichtigen. Terminalrendering und Eingabefolgen automatisiert testen.
+
+Status: am 22. November 2026 in der Linux-Docker-Sandbox umgesetzt und geprüft. Ratatui 0.30.2/Crossterm 0.29.0 verwenden dieselben Analyse- und Layoutdienste wie die CLI. Scan, SQLite und Indexaufbau laufen im Hintergrund; Treemap, Duplikatliste, Fundorte, Details, Fehler, Suche/Filter und erneute Scans sind per Tastatur bedienbar. Deutsch ist Standard, Englisch explizit wählbar. Schmale Terminals, farblose Anzeige und Wiederherstellung des Terminalzustands sind berücksichtigt.
+
+Alle 105 Rust-Tests (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung, Clippy und fünf echte Pseudoterminal-Prüfungen erfolgreich. Docker-Inspect bestätigt weiterhin keine Host-Mounts, Volumes, Ports oder Runtime-Netzwerk. Der abschließende Neubau erfolgte nach einer Störung des Paketindexes offline aus dem zuvor gebauten Entwicklungsimage mit denselben gesperrten Abhängigkeiten und aktuellen Quellen. Interaktive Demo und Bedienung: [TUI.md](TUI.md).
+
+**Nächster Schritt: Slice 4 – Desktop-GUI.** Native Windows-Abnahme bleibt weiterhin offen.
 
 ## Slice 4 – Desktop-GUI
 
