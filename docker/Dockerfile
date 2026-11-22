@@ -41,6 +41,7 @@ WORKDIR /opt/project
 COPY Cargo.toml rust-toolchain.toml ./
 COPY crates/ ./crates/
 COPY apps/terminal/ ./apps/terminal/
+COPY apps/desktop/ ./apps/desktop/
 
 # Used only when deliberately updating the checked-in dependency lockfile.
 FROM sources AS dependency-lock
