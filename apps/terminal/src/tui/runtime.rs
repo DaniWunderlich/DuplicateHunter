@@ -1,3 +1,4 @@
+use super::console::ConsoleModes;
 use super::{render::map_size, *};
 use crate::{
     sandbox,
@@ -24,28 +25,34 @@ use std::{
 type Hook = Arc<dyn Fn(&PanicHookInfo<'_>) + Send + Sync>;
 struct TerminalGuard {
     previous_hook: Hook,
+    console: ConsoleModes,
 }
 
-fn restore() {
+fn restore(console: ConsoleModes) {
     let _ = disable_raw_mode();
     let mut stdout = io::stdout();
     let _ = execute!(stdout, DisableBracketedPaste);
     let _ = execute!(stdout, ResetColor, Show, LeaveAlternateScreen);
+    console.restore();
 }
 
 impl TerminalGuard {
     fn enter() -> io::Result<Self> {
+        let console = ConsoleModes::capture()?;
         enable_raw_mode()?;
         let previous_hook: Hook = Arc::from(std::panic::take_hook());
         let previous = previous_hook.clone();
         let terminal_thread = std::thread::current().id();
         std::panic::set_hook(Box::new(move |info| {
             if std::thread::current().id() == terminal_thread {
-                restore();
+                restore(console);
             }
             previous(info);
         }));
-        let guard = Self { previous_hook };
+        let guard = Self {
+            previous_hook,
+            console,
+        };
         execute!(
             io::stdout(),
             EnterAlternateScreen,
@@ -57,7 +64,7 @@ impl TerminalGuard {
 }
 impl Drop for TerminalGuard {
     fn drop(&mut self) {
-        restore();
+        restore(self.console);
         if !std::thread::panicking() {
             let previous = self.previous_hook.clone();
             std::panic::set_hook(Box::new(move |info| previous(info)));

@@ -1,3 +1,4 @@
+mod console;
 mod editor;
 mod model;
 mod render;

@@ -8,6 +8,11 @@ use tauri::{Emitter, Manager};
 
 type Shared = Arc<Mutex<Controller>>;
 
+#[tauri::command]
+fn desktop_environment() -> serde_json::Value {
+    serde_json::json!({"default_roots": [dh_runtime::sandbox::fixture_roots()[0].to_string_lossy()]})
+}
+
 async fn access<T: Send + 'static>(
     state: Shared,
     operation: impl FnOnce(&mut Controller) -> Result<T, String> + Send + 'static,
@@ -75,11 +80,12 @@ pub fn run() {
         std::process::exit(2);
     }
     let state: Shared = Arc::new(Mutex::new(Controller::new(
-        "/workspace/state/desktop.sqlite".into(),
+        dh_runtime::sandbox::state_base().join("desktop.sqlite"),
     )));
     tauri::Builder::default()
         .manage(state.clone())
         .invoke_handler(tauri::generate_handler![
+            desktop_environment,
             desktop_status,
             start_scan,
             load_report,

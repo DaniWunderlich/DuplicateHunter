@@ -128,11 +128,10 @@ fn command(language: Language) -> Command {
                 .long("database")
                 .global(true)
                 .value_parser(clap::value_parser!(PathBuf))
-                .default_value("/workspace/state/scans.sqlite")
                 .help(text(
                     language,
-                    "Eigene SQLite-Datei unter /workspace/state",
-                    "Own SQLite file under /workspace/state",
+                    "Eigene SQLite-Datei im isolierten Zustandsverzeichnis",
+                    "Own SQLite file in the isolated state directory",
                 )),
         )
         .arg(
@@ -265,9 +264,10 @@ type AppResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
     sandbox::ensure(language)?;
+    let default_database = sandbox::state_base().join("scans.sqlite");
     let database = matches
         .get_one::<PathBuf>("database")
-        .expect("default database");
+        .unwrap_or(&default_database);
     let json = matches
         .get_one::<String>("format")
         .is_some_and(|f| f == "json");
@@ -297,7 +297,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         return tui::run(
             tui::TuiConfig {
                 roots: if roots.is_empty() {
-                    vec![PathBuf::from("/opt/fixtures")]
+                    vec![sandbox::fixture_roots()[0].clone()]
                 } else {
                     roots
                 },

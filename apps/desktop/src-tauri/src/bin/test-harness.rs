@@ -18,6 +18,7 @@ fn main() {
                     .map_err(|e| e.to_string())
             };
             match request["command"].as_str().unwrap_or("") {
+                "desktop_environment" => Ok(json!({"default_roots":[dh_runtime::sandbox::fixture_roots()[0].to_string_lossy()]})),
                 "reset" => {
                     controller.cancel();
                     while controller.status().busy {

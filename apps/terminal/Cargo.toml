@@ -20,5 +20,11 @@ serde_json.workspace = true
 tempfile.workspace = true
 rusqlite.workspace = true
 
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+
 [lints]
 workspace = true
+
+[features]
+hosted-windows-tests = ["dh-runtime/hosted-windows-tests"]

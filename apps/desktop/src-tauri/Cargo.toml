@@ -23,6 +23,7 @@ tempfile.workspace = true
 default = ["custom-protocol"]
 custom-protocol = ["tauri/custom-protocol"]
 test-harness = []
+hosted-windows-tests = ["dh-runtime/hosted-windows-tests"]
 
 [[bin]]
 name = "desktop-test-harness"
