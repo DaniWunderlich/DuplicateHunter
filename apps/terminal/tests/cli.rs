@@ -560,3 +560,37 @@ fn partial_scan_analysis_preserves_source_errors_and_exit_code() {
     assert!(String::from_utf8_lossy(&output.stdout).contains("Teilergebnis"));
     assert!(String::from_utf8_lossy(&output.stdout).contains("Hinweis:"));
 }
+
+#[test]
+fn tui_requires_a_terminal_without_creating_application_state() {
+    let fixture = Fixture::new();
+    let output = fixture.command().arg("tui").output().unwrap();
+    assert_eq!(output.status.code(), Some(4));
+    assert!(String::from_utf8_lossy(&output.stderr).contains("interaktives Terminal"));
+    assert!(!fixture.db().exists());
+    assert!(!output.stdout.contains(&0x1b));
+    for args in [
+        vec!["tui", "--format", "json"],
+        vec!["tui", "/etc"],
+        vec!["tui", "--workers", "0"],
+    ] {
+        let output = fixture.command().args(args).output().unwrap();
+        assert_eq!(output.status.code(), Some(2));
+        assert!(!fixture.db().exists());
+    }
+}
+
+#[test]
+fn tui_help_is_localised_and_noninteractive() {
+    for (language, expected) in [
+        ("de", "Interaktive Terminaloberfläche"),
+        ("en", "interactive terminal interface"),
+    ] {
+        let output = Command::new(env!("CARGO_BIN_EXE_dphunt"))
+            .args(["tui", "--help", "--language", language])
+            .output()
+            .unwrap();
+        success(&output);
+        assert!(String::from_utf8_lossy(&output.stdout).contains(expected));
+    }
+}
