@@ -1,4 +1,4 @@
-param([switch]$SkipBuild, [switch]$ExportScreenshots)
+param([switch]$SkipBuild, [switch]$ExportScreenshots, [switch]$ExportEvidence)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $containerName = 'duplicate-hunter-desktop-check-' + [guid]::NewGuid().ToString('N')
@@ -21,6 +21,13 @@ try {
     if ($container.HostConfig.Binds -or @($container.Mounts | Where-Object { $_ -and $_.Type -ne 'tmpfs' }).Count -gt 0) { throw 'Desktop host mounts and volumes are forbidden.' }
     if ($container.HostConfig.PortBindings -and @($container.HostConfig.PortBindings.PSObject.Properties).Count -gt 0) { throw 'Published desktop ports are forbidden.' }
     Write-Output 'PASS: desktop Docker inspection confirms non-root, no host mounts, volumes, network or published ports.'
+    if ($ExportEvidence) {
+        $evidencePath = Join-Path $projectRoot '.tmp/platform-evidence'
+        New-Item -ItemType Directory -Force -Path $evidencePath | Out-Null
+        $evidence = & docker exec $containerName base64 /workspace/acceptance/linux.json
+        if ($LASTEXITCODE -ne 0) { throw 'Linux acceptance evidence is missing.' }
+        [IO.File]::WriteAllBytes((Join-Path $evidencePath 'linux.json'), [Convert]::FromBase64String(($evidence -join '')))
+    }
     if ($ExportScreenshots) {
         $outputPath = Join-Path $projectRoot '.tmp/desktop-screenshots'
         New-Item -ItemType Directory -Force -Path $outputPath | Out-Null

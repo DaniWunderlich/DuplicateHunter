@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 set -euo pipefail
 mkdir -p "$HOME" /workspace/state /workspace/screenshots
+export DUPLICATE_HUNTER_ACCEPTANCE_OUTPUT=/workspace/acceptance/linux.json
 bash /opt/sandbox/check.sh
 python3 /opt/sandbox/desktop-fixtures.py
+python3 /opt/project/ci/test_evidence_comparison.py
 python3 - <<'PY'
 import hashlib, json, pathlib
 root=pathlib.Path('/workspace/fixtures/desktop-demo')

@@ -24,6 +24,7 @@
 !apps/desktop/tsconfig.json
 !apps/desktop/index.html
 !apps/desktop/vite.config.ts
+!apps/desktop/eslint.config.mjs
 !apps/desktop/playwright.config.ts
 !apps/desktop/src/
 !apps/desktop/src/**
@@ -41,6 +42,9 @@
 !apps/desktop/src-tauri/src/**
 !apps/desktop/src-tauri/tests/
 !apps/desktop/src-tauri/tests/**
+!ci/
+!ci/**
+!scripts/compare-platform-evidence.py
 **/.env*
 **/.git/**
 **/target/**

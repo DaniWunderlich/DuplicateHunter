@@ -42,6 +42,8 @@ COPY Cargo.toml rust-toolchain.toml ./
 COPY crates/ ./crates/
 COPY apps/terminal/ ./apps/terminal/
 COPY apps/desktop/ ./apps/desktop/
+COPY ci/ ./ci/
+COPY scripts/compare-platform-evidence.py ./scripts/compare-platform-evidence.py
 
 # Used only when deliberately updating the checked-in dependency lockfile.
 FROM sources AS dependency-lock
@@ -72,7 +74,7 @@ RUN npx playwright install --with-deps chromium \
 FROM desktop-dependencies AS desktop
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 COPY docker/collect-rust-tests.py /opt/sandbox/
-RUN npm run build \
+RUN npm run lint && npm run build \
     && ! grep -R '__test__/invoke' dist/
 WORKDIR /opt/project
 ENV CARGO_TARGET_DIR=/opt/gui-target CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
@@ -85,3 +87,14 @@ COPY docker/desktop-tests.sh docker/desktop-fixtures.py docker/desktop-native-te
 USER 10001:10001
 WORKDIR /workspace
 CMD ["bash", "/opt/sandbox/desktop-tests.sh"]
+
+# Compile/lint Windows branches on Linux; this never executes a Windows binary
+# and is explicitly not a substitute for the hosted Windows job.
+FROM desktop AS windows-cross-check
+USER root
+RUN apt-get update && apt-get install -y --no-install-recommends gcc-mingw-w64-x86-64 \
+    && rm -rf /var/lib/apt/lists/* \
+    && rustup target add x86_64-pc-windows-gnu --toolchain 1.100.0
+RUN cargo clippy --manifest-path /opt/project/Cargo.toml --target x86_64-pc-windows-gnu --offline --locked --tests \
+    -p dh-core -p dh-app -p dh-data -p dh-treemap -p dh-runtime -p dphunt --features dphunt/hosted-windows-tests -- -D warnings
+USER 10001:10001
