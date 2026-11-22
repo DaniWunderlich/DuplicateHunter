@@ -47,7 +47,15 @@ Am 22. November 2026 erfolgreich gebaut und ausgeführt (Exit-Code 0):
 - Docker-Inspect bestätigt unveränderliches Root-Dateisystem, deaktiviertes Netzwerk sowie keine Bind-Mounts, persistenten Volumes oder veröffentlichten Ports.
 - Testcontainer nach Abschluss entfernt.
 
-Noch nicht geprüft: Scanner, BLAKE3-Erkennung, Anwendungs-Persistenz, React/Tauri, TUI und native Windows-Anwendung. Dafür existiert noch kein Anwendungscode.
+Slice 1 wurde anschließend erfolgreich geprüft: 20 Engine-, 9 SQLite- und 15 CLI-Tests (44 insgesamt), `cargo fmt --all --check`, Clippy ohne Warnungen und eine ausführbare Scan-/Report-Demo. Die Testfälle und verbleibenden Grenzen sind in [SCANNING.md](SCANNING.md) dokumentiert. React/Tauri, TUI und native Windows-Anwendung sind weiterhin nicht implementiert beziehungsweise validiert.
+
+Vollständiger Anwendungsprüflauf einschließlich Image-Build und Isolationsprüfung:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+```
+
+Mit `-SkipBuild` lässt sich ein unverändertes, bereits gebautes Image prüfen. Nach Quellcodeänderungen immer neu bauen. Tests und Formatierungsprüfung arbeiten mit einer Kopie des im Image enthaltenen Quellcodes im tmpfs; kein Host-Mount wird verwendet.
 
 Interaktive Shell mit derselben Isolation:
 
@@ -55,7 +63,9 @@ Interaktive Shell mit derselben Isolation:
 docker compose run --rm --no-deps dev bash
 ```
 
-Aktuell ist noch kein Anwendungscode vorhanden. Der Default-Befehl prüft nur Werkzeuge und Sandbox. Das kompilierte Rustprogramm ist ein Wegwerf-Smoke-Test ohne Abhängigkeiten und belegt keine Scanner-Funktionalität.
+Im Image steht `dphunt` als vorkompiliertes CLI bereit. Der Default-Befehl prüft weiterhin nur Werkzeuge und Sandbox; das dabei erzeugte Wegwerf-Rustprogramm ist ausdrücklich kein Scan-Test. `scripts/test.ps1` führt zusätzlich die echten Anwendungsprüfungen aus. Eine Demo mit anschließender Report-Abfrage im selben Container startet über `docker compose run --rm --no-deps dev bash /opt/sandbox/demo.sh`.
+
+Die Entwicklungsversion benötigt `DUPLICATE_HUNTER_SANDBOX=1` (in Compose gesetzt) und einen Docker-Container. Scanquellen sind zusätzlich auf `/opt/fixtures` und `/workspace/fixtures`, Datenbanken auf `/workspace/state` beschränkt. Das ist eine vorübergehende Schutzgrenze für die Entwicklung, keine Erweiterung des Produkt-Scope.
 
 ## Dateisystemgrenzen
 
@@ -64,15 +74,15 @@ Aktuell ist noch kein Anwendungscode vorhanden. Der Default-Befehl prüft nur We
 - Image und Fixtures werden zur Laufzeit über ein unveränderliches Root-Dateisystem bereitgestellt.
 - Ausschließlich `/workspace`, `/tmp` und Docker-übliche temporäre Systembereiche sind beschreibbar. Build-Ausgaben und eigene SQLite-Dateien gehören nach `/workspace`; Daten verschwinden mit dem Container.
 - Non-root UID/GID 10001, alle Capabilities entfernt, Privilegienerhöhung gesperrt, Ressourcen begrenzt, kein Runtime-Netzwerk und keine veröffentlichten Ports.
-- `.dockerignore` lässt aktuell nur `docker/` und `rust-toolchain.toml` in den Build-Kontext. `.git`, persönliche Daten und `.env` werden nicht übertragen.
+- `.dockerignore` lässt nur Docker-Hilfsdateien, Toolchain-/Cargo-Manifeste, Lockfile sowie Rust-Quellen, Migrationen und Tests der freigegebenen Workspace-Pfade in den Build-Kontext. `.git`, persönliche Daten und `.env` werden nicht übertragen.
 
 Docker speichert heruntergeladene Images und Build-Cache auf dem Host in seinem eigenen Speicher. Die Isolation verhindert den Zugriff der entwickelten Anwendung auf Host-Dateien; Docker selbst benötigt weiterhin Speicherplatz. Dies ersetzt keine VM-Isolation gegen Schwachstellen im Container-Runtime-Kernel.
 
-## Erweiterung bei Beginn der Umsetzung
+## Quellcode und Abhängigkeiten
 
-Für Slice 1 werden ausschließlich die erforderlichen Quellpfade und Cargo-Manifeste in der Build-Allowlist ergänzt. Quellcode wird in das Image kopiert und für Builds bei Bedarf in den temporären Arbeitsbereich kopiert. Kein beschreibbares Quellcode-Mount vom Host.
+Quellcode wird nach `/opt/project` in das Image kopiert. Die Tests kopieren ihn nach `/workspace/project` und legen Build-Ausgaben unter `/workspace/target` ab. Kein beschreibbares Quellcode-Mount vom Host. Ein Testlauf verändert weder lokale Quellen noch ein Host-Testverzeichnis.
 
-Abhängigkeiten beim Image-Build mittels Lockfile laden; Tests laufen danach offline mit `--locked` und ohne Netz. Neue Versionen erfordern einen Image-Neubau. Keine Docker-CLI im Container und keine Verbindung zu bestehenden Host-Diensten. SQLite benötigt keinen separaten Datenbankserver.
+Abhängigkeiten werden beim Image-Build mittels `cargo fetch --locked` geladen; Build und Tests arbeiten anschließend offline mit `--locked`. Neue Versionen erfordern einen Image-Neubau. `Cargo.lock` ist versioniert. Die Docker-Buildstufe `dependency-lock` ist nur für eine bewusste Lockfile-Aktualisierung vorgesehen; normale Builds verwenden die Stufe `dev`. Keine Docker-CLI im Container und keine Verbindung zu bestehenden Host-Diensten. SQLite ist über rusqlite eingebunden und benötigt keinen separaten Datenbankserver.
 
 Playwright-Browser und `tauri-driver` sind noch nicht installiert; ihre konkreten Versionen werden mit dem GUI-Testprojekt festgelegt. Systembibliotheken und virtuelle Anzeige sind vorbereitet. Windows-Builds, native Tauri-Integration und Windows-Dateisystemsemantik sind noch nicht validiert.
 

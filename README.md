@@ -4,7 +4,7 @@
 
 Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien unter Windows und Linux. Eine gemeinsame Rust-Engine soll Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`) versorgen.
 
-**Stand:** Planung und Docker-Entwicklungsumgebung. Scanner und Oberflächen sind noch nicht implementiert. V1 wird gescannte Dateien ausschließlich lesen.
+**Stand:** Rust-Engine und CLI sind in der Docker-Sandbox implementiert und getestet: mehrstufige BLAKE3-Erkennung, Hardlink-Erkennung, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. GUI und TUI folgen. V1 liest gescannte Dateien ausschließlich.
 
 ## Entwicklung
 
@@ -18,8 +18,22 @@ Der Befehl baut das Image, prüft Werkzeuge und Isolation und entfernt seinen Te
 
 Docker legt Images und Build-Cache in seinem eigenen Speicher ab. Die Anwendung erhält keinen Zugriff auf persönliche Host-Dateien.
 
+Anwendung einschließlich aller 44 Tests, Formatierung und Clippy prüfen:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+```
+
+Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
+
+```powershell
+docker compose run --rm --no-deps dev bash /opt/sandbox/demo.sh
+```
+
+Die Entwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Es gibt derzeit keine Freigabe für Host-Scans. Native Windows-Tests stehen noch aus.
+
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
 
 ## Lizenz
 
-Noch nicht festgelegt. Die Lizenzwahl wird nach dem ersten nutzbaren CLI-Schritt erneut besprochen.
+Noch nicht festgelegt. Zum erreichten CLI-Meilenstein liegen [passende Optionen](docs/LICENSING_OPTIONS.md) für die spätere Entscheidung vor.

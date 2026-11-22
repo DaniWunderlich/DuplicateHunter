@@ -9,14 +9,14 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 - V1 verändert keine Scan-Dateien. Datenbank und eigene temporäre Arbeitsdaten sind davon getrennt.
 - Entwicklung und erste Tests ausschließlich in Docker mit künstlichen Daten. Keine persönlichen Verzeichnisse oder Laufwerke mounten, auch nicht schreibgeschützt.
 - Keine Installation von Rust, Node-Abhängigkeiten oder Anwendungsdiensten auf dem Host.
-- Lizenz bleibt auf Wunsch offen. **Wiedervorlage: nach dem ersten nutzbaren Engine-/CLI-Slice**, dann passende Lizenzvorschläge unterbreiten. Bis dahin keine Lizenz behaupten oder Release veröffentlichen. Dies ist ein Projektmeilenstein, kein zeitgesteuerter Reminder.
+- Lizenz bleibt auf Wunsch offen. **Wiedervorlage zum erreichten Engine-/CLI-Slice:** passende [Lizenzoptionen](LICENSING_OPTIONS.md) sind bereitgestellt; eine Auswahl steht weiterhin aus. Keine Lizenz behaupten oder Release veröffentlichen. Dies ist ein Projektmeilenstein, kein zeitgesteuerter Reminder.
 - Computersteuerung ist für diesen Arbeitsschritt nicht erforderlich. Spätere optische Tests erfolgen automatisiert.
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Es existieren noch keine Cargo-/npm-Manifeste, Lockfiles, CI oder Remote-Konfiguration.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfile und Container-Tests. Frontend, CI und Remote-Konfiguration sind noch nicht eingerichtet.
 
-Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Aktueller Vorbereitungsbranch: `feature/container-development`.
+Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine-/CLI-Umsetzung: `feature/engine-cli`.
 
 ## Slice 0 – Entwicklungsumgebung und Isolation
 
@@ -43,7 +43,11 @@ In kleinen, jeweils prüfbaren Schritten umsetzen:
 
 Abnahme: CLI scannt ausschließlich künstliche Container-Daten, erkennt umbenannte identische Dateien, trennt unterschiedliche Dateien gleicher Größe und zeigt nach erneutem Laden dieselben Ergebnisse. Alle unten genannten Integrationsfälle sind abgedeckt. Vergleichbare Textausgaben in Deutsch/Englisch, identisches JSON-Schema. Quell-Dateiinhalte und Verzeichnisstruktur bleiben unverändert.
 
-Nach diesem Slice Lizenzentscheidung erneut ansprechen.
+Status: am 22. November 2026 in der Linux-Docker-Sandbox erfolgreich umgesetzt und geprüft: 20 Engine-, 9 Persistenz- und 15 CLI-Tests (44 insgesamt), Formatierung und Clippy ohne Warnungen. Auch echter SIGINT-Abbruch, transaktionaler SQLite-Roundtrip, ausbleibender Hash-Cache und die unveränderte Isolation sind verifiziert. Eine ausführbare Demo lädt dasselbe gespeicherte Ergebnis in Deutsch und Englisch. Native Windows-Validierung folgt weiterhin separat.
+
+Die Entwicklungsversion ist zusätzlich durch einen Container- und Pfad-Check eingeschränkt. Details und verbleibende Grenzen, insbesondere bei gleichzeitig geänderten Dateien, stehen in [SCANNING.md](SCANNING.md). Lizenzoptionen sind zur erneuten Besprechung bereitgestellt, noch keine Lizenz angewendet.
+
+**Nächster Schritt: Slice 2 – gemeinsame Anwendungs- und Treemap-Logik.**
 
 ## Slice 2 – Gemeinsame Anwendungs- und Treemap-Logik
 

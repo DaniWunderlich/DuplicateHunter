@@ -4,7 +4,7 @@
 
 A local application for finding and visualising identical files on Windows and Linux. A shared Rust engine will power a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`).
 
-**Status:** planning and Docker development environment. The scanner and interfaces have not been implemented yet. V1 will only read scanned files.
+**Status:** the Rust engine and CLI are implemented and tested in the Docker sandbox: staged BLAKE3 detection, hardlink recognition, German/English, text/JSON output and SQLite reports. GUI and TUI are still to follow. V1 only reads scanned files.
 
 ## Development
 
@@ -18,8 +18,22 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
+Check the application, all 44 tests, formatting and Clippy:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
+```
+
+Scan synthetic demo files and load the saved report in English in the same container:
+
+```powershell
+docker compose run --rm --no-deps dev bash /opt/sandbox/demo.sh
+```
+
+This development version only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Host scans are not authorised at this stage. Native Windows testing is still pending.
+
 [Project documentation and implementation plan](docs/README.md) (German)
 
 ## Licence
 
-Not decided yet. Licence options will be revisited after the first usable CLI milestone.
+Not decided yet. Having reached the first usable CLI milestone, [suitable options](docs/LICENSING_OPTIONS.md) are ready for a later decision (German).
