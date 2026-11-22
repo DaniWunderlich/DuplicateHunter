@@ -59,3 +59,29 @@ COPY docker/tui-pty-test.py /opt/sandbox/tui-pty-test.py
 COPY docker/tui-demo.sh /opt/sandbox/tui-demo.sh
 USER 10001:10001
 WORKDIR /workspace
+
+# Browser and native desktop tooling are isolated from the smaller CLI/TUI image.
+FROM dev AS desktop-dependencies
+USER root
+WORKDIR /opt/project/apps/desktop
+RUN npm ci --ignore-scripts --no-audit --no-fund
+ENV PLAYWRIGHT_BROWSERS_PATH=/opt/playwright
+RUN npx playwright install --with-deps chromium \
+    && cargo install tauri-driver --version 2.1.0 --locked
+
+FROM desktop-dependencies AS desktop
+SHELL ["/bin/bash", "-o", "pipefail", "-c"]
+COPY docker/collect-rust-tests.py /opt/sandbox/
+RUN npm run build \
+    && ! grep -R '__test__/invoke' dist/
+WORKDIR /opt/project
+ENV CARGO_TARGET_DIR=/opt/gui-target CARGO_BUILD_JOBS=4 CARGO_PROFILE_DEV_DEBUG=0
+RUN cargo fmt --all --check \
+    && cargo build --offline --locked -p duplicate-hunter-desktop --features test-harness \
+    && cargo test --workspace --offline --locked --no-run --message-format=json | python3 /opt/sandbox/collect-rust-tests.py
+RUN cp /opt/gui-target/debug/dphunt /usr/local/bin/dphunt
+RUN cargo clippy --workspace --all-targets --all-features --offline --locked -- -D warnings
+COPY docker/desktop-tests.sh docker/desktop-fixtures.py docker/desktop-native-test.py /opt/sandbox/
+USER 10001:10001
+WORKDIR /workspace
+CMD ["bash", "/opt/sandbox/desktop-tests.sh"]

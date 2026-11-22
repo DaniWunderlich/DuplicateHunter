@@ -1,0 +1,6 @@
+services:
+  dev:
+    image: duplicate-hunter-desktop:local
+    build:
+      target: desktop
+    command: ["bash", "/opt/sandbox/desktop-tests.sh"]
