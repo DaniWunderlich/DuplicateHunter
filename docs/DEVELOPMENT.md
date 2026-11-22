@@ -49,6 +49,8 @@ Am 22. November 2026 erfolgreich gebaut und ausgeführt (Exit-Code 0):
 
 Slice 1 wurde anschließend erfolgreich geprüft: 20 Engine-, 9 SQLite- und 15 CLI-Tests (44 insgesamt), `cargo fmt --all --check`, Clippy ohne Warnungen und eine ausführbare Scan-/Report-Demo. Die Testfälle und verbleibenden Grenzen sind in [SCANNING.md](SCANNING.md) dokumentiert. React/Tauri, TUI und native Windows-Anwendung sind weiterhin nicht implementiert beziehungsweise validiert.
 
+Aktueller Stand nach Slice 2: **84 erfolgreiche Tests** (21 gemeinsame Analyse, 20 Engine, 9 SQLite, 12 Treemap-Layout, 22 CLI), Formatierung und Clippy ohne Warnungen. Die weiterhin isolierte Sandbox wurde erneut per Docker-Inspect bestätigt. Text-/JSON-Analyse-Demo erfolgreich ausgeführt: 6 Dateien / 62 B im ausgewählten Bereich, 3 normierte Rechtecke einschließlich eines „Weitere“-Bereichs und ein Nullgewicht-Eintrag. Architektur und Semantik: [ANALYSIS.md](ANALYSIS.md).
+
 Vollständiger Anwendungsprüflauf einschließlich Image-Build und Isolationsprüfung:
 
 ```powershell

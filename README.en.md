@@ -4,7 +4,7 @@
 
 A local application for finding and visualising identical files on Windows and Linux. A shared Rust engine will power a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`).
 
-**Status:** the Rust engine and CLI are implemented and tested in the Docker sandbox: staged BLAKE3 detection, hardlink recognition, German/English, text/JSON output and SQLite reports. GUI and TUI are still to follow. V1 only reads scanned files.
+**Status:** the Rust engine and CLI are implemented and tested in the Docker sandbox: staged BLAKE3 detection, hardlinks, German/English, text/JSON output and SQLite reports. Shared filters, navigation, directory metrics and treemap layout for all three visualisation modes are available. GUI and TUI are still to follow. V1 only reads scanned files.
 
 ## Development
 
@@ -18,7 +18,7 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
-Check the application, all 44 tests, formatting and Clippy:
+Check the application, all 84 tests, formatting and Clippy:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -29,6 +29,14 @@ Scan synthetic demo files and load the saved report in English in the same conta
 ```powershell
 docker compose run --rm --no-deps dev bash /opt/sandbox/demo.sh
 ```
+
+Try shared analysis with directory and extension filters; copies outside the selected directory stay visible:
+
+```powershell
+docker compose run --rm --no-deps dev bash /opt/sandbox/analysis-demo.sh
+```
+
+Adding `--json` to this demo outputs the shared view models, including normalised treemap rectangles. A graphical treemap interface has not been implemented yet.
 
 This development version only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Host scans are not authorised at this stage. Native Windows testing is still pending.
 

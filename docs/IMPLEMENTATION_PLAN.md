@@ -16,7 +16,7 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 
 Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfile und Container-Tests. Frontend, CI und Remote-Konfiguration sind noch nicht eingerichtet.
 
-Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine-/CLI-Umsetzung: `feature/engine-cli`.
+Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`.
 
 ## Slice 0 – Entwicklungsumgebung und Isolation
 
@@ -47,14 +47,18 @@ Status: am 22. November 2026 in der Linux-Docker-Sandbox erfolgreich umgesetzt u
 
 Die Entwicklungsversion ist zusätzlich durch einen Container- und Pfad-Check eingeschränkt. Details und verbleibende Grenzen, insbesondere bei gleichzeitig geänderten Dateien, stehen in [SCANNING.md](SCANNING.md). Lizenzoptionen sind zur erneuten Besprechung bereitgestellt, noch keine Lizenz angewendet.
 
-**Nächster Schritt: Slice 2 – gemeinsame Anwendungs- und Treemap-Logik.**
-
 ## Slice 2 – Gemeinsame Anwendungs- und Treemap-Logik
 
 - `dh-app`: Filter, Sortierung, Navigation und gemeinsame View-Modelle.
 - Verzeichnisfilter lässt alle Fundorte einer passenden Gruppe sichtbar.
 - `dh-treemap`: Squarified-Layout, normierte Koordinaten, Seitenverhältnis, alle drei Visualisierungsmodi, definierter Umgang mit Nullgewichten und sehr kleinen Rechtecken.
 - Tests für Filtersemantik, korrekte Aggregation, Flächen, Überlappungsfreiheit, Grenzfälle und deterministische Navigation.
+
+Status: am 22. November 2026 erfolgreich umgesetzt und in der Linux-Docker-Sandbox geprüft. `dh-app` erstellt einen validierten Verzeichnisindex und gemeinsame serialisierbare View-Modelle mit Filtern, Sortierung, Breadcrumbs, Dateiauswahl, Scanfehlern und Navigation. `dh-treemap` liefert ein deterministisches Squarified-Layout mit allen drei Modi, Nullgewichten und navigierbarem „Weitere“-Bereich. Navigation bewahrt aktive Suchfilter und Sortierung.
+
+Die bestehenden CLI-Reports bleiben unverändert; `report --analysis` bindet die gemeinsame Logik zusätzlich nutzbar an. Eine Text-/JSON-Demo weist Filter mit außenliegenden Kopien und normierte Rechtecke nach. Alle 84 Tests (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 22 CLI), Formatierung, Clippy und Docker-Isolation sind erfolgreich. Keine zusätzlichen externen Rust-Abhängigkeiten; bestehende Versionspins wurden beibehalten. Details stehen in [ANALYSIS.md](ANALYSIS.md).
+
+**Nächster Schritt: Slice 3 – Terminal-TUI.** GUI-/TUI-Rendering und native Windows-Abnahme sind weiterhin offen.
 
 ## Slice 3 – Terminal-TUI
 

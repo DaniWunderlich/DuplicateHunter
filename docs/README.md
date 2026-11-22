@@ -5,6 +5,7 @@
 - [Entwicklungsplan](IMPLEMENTATION_PLAN.md) – Reihenfolge, Entscheidungen und Abnahmekriterien
 - [Lokale Entwicklung](DEVELOPMENT.md) – Docker-Sandbox, Werkzeuge und Grenzen
 - [Engine, CLI und Persistenz](SCANNING.md) – Datenmodell, Aufrufe, Exit-Codes und Prüfgrenzen
+- [Gemeinsame Analyse und Treemap](ANALYSIS.md) – Filtersemantik, Navigation, View-Modelle und Layout
 - [Lizenzoptionen](LICENSING_OPTIONS.md) – Wiedervorlage zum ersten nutzbaren CLI-Meilenstein, noch keine Auswahl
 
 Die vorhandenen Ausgangsdokumente bleiben unverändert unter `doc/`. Neue Entwicklungsdokumentation liegt gemäß Spezifikation unter `docs/`.
