@@ -88,6 +88,10 @@ Linux-Container ersetzen keine Windows-Tests. Nach bestandenen Sandbox-Tests fol
 
 Vor V1-Abnahme alle zehn Kriterien aus SPEC Abschnitt 15 nachweisen. Windows-/Linux-CI erst behaupten, wenn sie tatsächlich eingerichtet und erfolgreich ausgeführt wurde. Remote/PR-Ziel ist noch nicht konfiguriert; Vorbereitung kann vollständig lokal erfolgen.
 
+Stand am 23. November 2026 auf `feature/platform-validation`: gemeinsame portable Abnahmefälle, exakter Plattformbericht und negativer Berichtvergleich umgesetzt. Linux-Docker-Abnahme mit 117 Rust-, acht Browser-, fünf Terminal-Prozess- und drei Berichtvergleichstests sowie nativer Linux-GUI erfolgreich. Frontend-Linting ergänzt und auf eine unterstützte TypeScript-/ESLint-Kombination festgelegt. Windows-spezifische Quellzweige einschließlich Testquellen erfolgreich mit GNU-Ziel cross-kompiliert und gelintet; Konsolenmodus-Rücksetzung und Windows-Zustandspfad-/Hardlink-Schutz vorbereitet.
+
+Der Workflow für Linux-Docker, eine kurzlebige GitHub-hosted Windows-VM und abschließenden Berichtvergleich ist statisch geprüft. Windows-Tests sind eine explizite, standardmäßig deaktivierte Buildvariante mit run-spezifischem Fixture-/State-Bereich; persönliche Hosts und Self-hosted Runner werden abgewiesen. Der lokale Wrapper-Schutz wurde ohne App-Start nachgewiesen. Es existiert weiterhin kein Remote; Windows Sandbox ist nicht installiert und Hyper-V-Inventarisierung nicht berechtigt. **Native Windows-Ausführung und vollständige V1-Abnahme bleiben offen, bis das isolierte Testziel feststeht.** Konkrete Matrix und Nachweise: [ACCEPTANCE.md](ACCEPTANCE.md).
+
 ## Erforderliche Funktionstests ab Slice 1
 
 - Identische Inhalte mit verschiedenen Namen und Verzeichnissen.

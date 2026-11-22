@@ -1,0 +1,64 @@
+# V1-Abnahme und Plattformnachweise
+
+Stand: 23. November 2026. Maßgeblich bleiben die zehn Kriterien aus [SPEC Abschnitt 15](../doc/SPEC.md). **V1 ist noch nicht vollständig abgenommen:** Der native Windows-Lauf und der anschließende Vergleich unabhängig erzeugter Plattformberichte fehlen. Ein vorbereiteter Workflow oder eine Cross-Kompilierung ersetzt diesen Nachweis nicht.
+
+## Abnahmematrix
+
+| Nr. | Kriterium | Linux-Nachweis | Windows-Nachweis |
+|---|---|---|---|
+| 1 | Dieselben Verzeichnisse scannen | Gemeinsamer künstlicher Zwei-Wurzel-Bestand einschließlich überlappender Wurzel, Unicode und Hardlink | Derselbe Test vorbereitet; Bericht noch nicht erzeugt |
+| 2 | Identische Inhalte unabhängig vom Namen | Engine-, CLI- und GUI-Scans; `same_synthetic_tree_has_portable_metrics_sqlite_and_linked_analysis` | Nativer gemeinsamer Test und CLI-Ablauf vorbereitet |
+| 3 | Gruppen und Kennzahlen korrekt | Erwartete 9 Dateien, 26 B, 14 B Duplikatvolumen und 5 B theoretisches Einsparpotenzial im gemeinsamen Bestand; weitere Grenzfalltests | Identische Sollwerte vorbereitet; Lauf fehlt |
+| 4 | Interaktive GUI | Playwright plus native Tauri-/WebKit-Integration mit Scan, Gruppen, Treemap, Reveal und Abbruch | Native Tauri-/WebView2-Prüfung vorbereitet |
+| 5 | Vergleichbare TUI | Tastatur-/Rendering-Tests und echte Linux-Pseudoterminals | Drei echte ConPTY-Abläufe einschließlich Konsolenmodus-Rücksetzung vorbereitet |
+| 6 | CLI-Scans und Ergebnisse | Prozess- und Report-Integrationstests mit Text/JSON und Deutsch/Englisch | Nativer Prozessablauf einschließlich Sharing-Verletzung und Schutzgrenzen vorbereitet |
+| 7 | SQLite speichern und erneut anzeigen | Vollständiger Roundtrip einschließlich Analyse; Teil-/Abbruchstatus bleibt erhalten | Gemeinsame Roundtrip-Tests und nativer GUI-Report vorbereitet |
+| 8 | Kontrollierte Fehler und Abbrüche | Deterministische Änderungstests, Teilresultate, SIGINT, GUI-/TUI-Abbruch und SQLite | Windows-Share-Lock, ConPTY-Abbruch und nativer GUI-Abbruch vorbereitet |
+| 9 | Automatisierte Kerntests | Bestehende Suiten plus gemeinsame Abnahmefälle und negativer Berichtvergleich | Windows-spezifische UTF-16-, Junction-, Pfad- und Zustandsgrenzen-Tests vorhanden; nicht ausgeführt |
+| 10 | Quellen nicht verändern/löschen | Engine-/CLI-Nachweise, verweigerte Schreibtests und unveränderte GUI-Dateinamen/Inhaltsprüfsummen | Dieselben Quellvergleiche und Hardlink-Schutzprüfungen vorbereitet; Lauf fehlt |
+
+Die Matrix ist kein Release- oder CI-Erfolgsbadge. Windows-Dateisysteme, WebView2, Netzwerkfreigaben und externe Datenträger sind durch die Linux-Sandbox nicht automatisch validiert. Lizenz und Freigabe produktiver Host-Scans bleiben getrennte offene Entscheidungen.
+
+## Gemeinsamer Testbestand
+
+`crates/dh-data/tests/v1_acceptance.rs` erzeugt ausschließlich temporäre synthetische Dateien. Zwei getrennte Wurzeln enthalten umbenannte Kopien, einen Hardlink, leere Dateien, gleiche Größen mit verschiedenen Inhalten und Unicode-Namen. Der Test prüft Engine-Kennzahlen, Gruppenzugehörigkeit, SQLite-Roundtrip, alle drei Layoutmodi, kombinierte Filter, außenliegende Kopien, Dateireveal und unveränderte Quelldateien.
+
+Mit `DUPLICATE_HUNTER_ACCEPTANCE_OUTPUT` schreibt genau dieser Test einen semantischen Bericht. Native Pfade, Scan-IDs, Zeitstempel und Layout-Rundungen werden nicht plattformübergreifend gleichgesetzt. `scripts/compare-platform-evidence.py` verlangt dagegen gleiche erwartete Dateigruppen und Kennzahlen sowie getrennte Kennzeichnungen `linux`/`windows`. Fehlende Berichte, zwei Linux-Berichte und abweichende Werte schlagen fehl. Die Herkunft ergibt sich aus den getrennten Hosted-Jobs und ihren Logs; die JSON-Datei allein ist keine signierte Herkunftsbescheinigung.
+
+Linux-Bericht und Screenshots regulär erzeugen:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1 -ExportEvidence -ExportScreenshots
+```
+
+Die Anwendung erhält keinen Host-Mount. Der Wrapper liest ausschließlich erzeugte Nachweise aus seinem eigenen laufenden Wegwerfcontainer nach `.tmp/platform-evidence/linux.json` beziehungsweise `.tmp/desktop-screenshots/` und entfernt den Container anschließend.
+
+## Windows-Prüfung
+
+Der vorbereitete Workflow [validate.yaml](../.github/workflows/validate.yaml) verwendet Linux-Docker und einen getrennten `windows-2025`-Job sowie einen abschließenden Berichtvergleich. Actions sind auf Commit-SHAs festgelegt, Berechtigungen auf `contents: read` begrenzt, Checkout-Zugangsdaten werden nicht persistiert und Berichte nur drei Tage aufbewahrt. Es gibt keine Release- oder Deployment-Schritte.
+
+[GitHub-hosted Standardrunner](https://docs.github.com/en/actions/reference/runners/github-hosted-runners) bieten frische VMs. Das ist die vorgesehene Isolationsgrenze für Windows; persönliche Dateien oder Host-Laufwerke werden dort nicht eingebunden. Lokal wurde festgestellt: Docker verwendet Linux-Container, Windows Sandbox ist nicht installiert, Hyper-V-Inventarisierung ist für den aktuellen Benutzer nicht freigegeben, und es ist kein Projekt-Remote eingerichtet. Deshalb wurde weder eine Host-Installation aktiviert noch eine Windows-App lokal gestartet.
+
+`scripts/test-windows-ci.ps1` verweigert persönliche Hosts und Self-hosted Runner bereits vor der Vorbereitung. Die zusätzliche Rust-Buildoption `hosted-windows-tests` ist standardmäßig aus. Nur diese Windows-Testvariante akzeptiert den Hosted-Kontext mit Run-ID, Attempt und Marker; Quellen liegen unter dem run-spezifischen `RUNNER_TEMP/duplicate-hunter-…/fixtures`, SQLite getrennt unter `state`. Normale Builds behalten ihre Docker-Startsperre. Diese Umgebungskontrollen sind zusätzliche Fehlbedienungssperren; die tatsächliche Isolation liefert die kurzlebige VM.
+
+Der Windows-Ablauf baut zunächst die Standard-CLI und prüft ihre Startsperre, danach die ausdrücklich freigegebene Testvariante. Er prüft gemeinsame Rust-Funktionen, Windows-UTF-16-Namen einschließlich ungepaarter Surrogate, Junctions/Reparse-Wurzeln, überlappende/case-aliased Pfade, Hardlinks, Sharing-Verletzungen, CLI-Reports, ConPTY-Scans und die native Tauri-Anbindung. Der Edge-Treiber muss zur installierten Browser-Version passen; diese Voraussetzung wird geprüft. Grundlage: [Tauri WebDriver](https://v2.tauri.app/develop/tests/webdriver/manual-setup/).
+
+TUI-Start und -Ende werden innerhalb einer echten ConPTY-Konsole ausgeführt. Ein vorgeschalteter Testprozess vergleicht die Windows-Eingabe- und Ausgabemodi vor/nach dem TUI-Lauf. Die TUI sichert diese Modi vor Crossterm und setzt sie nach allen abschließenden Terminalbefehlen zurück; damit bleibt auch eine von Crossterm aktivierte VT-Ausgabeverarbeitung nicht unbeabsichtigt zurück.
+
+Die Standard-Linux-Grenzen gelten unverändert. Für Windows werden gewöhnliche und verbatim kodierte Pfade auf dieselbe zugelassene Testwurzel bezogen; kanonische Eltern werden gegen die kanonische Zustandswurzel geprüft. Datenbankziele mit mehreren Hardlinks werden auf beiden Plattformen abgewiesen.
+
+## Lokal mögliche Cross-Prüfung
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-windows-cross.ps1
+```
+
+Der Docker-Target `windows-cross-check` installiert MinGW und das Rust-Ziel `x86_64-pc-windows-gnu` ausschließlich im Image. Engine, Anwendungslogik, SQLite, Runtime und CLI einschließlich ihrer Windows-Testquellen werden kompiliert und mit Clippy geprüft. Dabei wird kein Windows-Programm ausgeführt. Der native GUI-Build mit MSVC und WebView2 bleibt Aufgabe des Hosted-Windows-Jobs.
+
+## Aktueller Prüfstand
+
+- Frontend-Linting, TypeScript-Typprüfung und Vite-Build im Container erfolgreich. ESLint 10.15.0, typescript-eslint 8.73.0 und React-Hooks-Prüfungen sind gepinnt. TypeScript wurde auf 6.0.3 festgelegt, weil die stabile Linterversion den vorherigen Compiler 7.0.2 noch nicht unterstützt; Peer-Abhängigkeiten werden nicht erzwungen.
+- Windows-GNU-Cross-Kompilierung und Clippy für die oben genannten Crates erfolgreich, einschließlich Windows-spezifischer Testquellen. Eine Windows-spezifische Clippy-Meldung zur UTF-16-Konvertierung wurde behoben.
+- Workflow mit Actionlint 1.7.12 statisch erfolgreich geprüft. PowerShell-Syntax geprüft; die Windows-CI-Hülle hat diesen persönlichen Host vor Setup oder App-Start abgewiesen.
+- Regulärer Docker-Build mit Frontend-Linting, Typprüfung, Rust-Formatierung und Clippy erfolgreich. Anschließend 117 Rust-Tests (21 Analyse, 20 Engine, 11 SQLite/Abnahme, 12 Layout, 24 CLI, 19 TUI, 10 Desktop), acht Playwright-Tests, fünf echte Terminal-Prozesse, drei negative/positive Berichtvergleichstests und native Linux-Tauri-/WebKit-Integration erfolgreich. Der Linux-Bericht wurde exportiert; Testdateinamen und -inhalte blieben unverändert. Docker-Inspect bestätigt weiterhin keine Host-Mounts, persistenten Volumes, Ports oder Runtime-Netzwerk. Eigene Testcontainer entfernt.
+- Native Windows-Ausführung, MSVC-/WebView2-Abnahme, ConPTY-Lauf und plattformübergreifender Berichtvergleich: **noch ausstehend**. Workflow noch nicht veröffentlicht oder ausgeführt; keine externe CI als erfolgreich ausgewiesen.

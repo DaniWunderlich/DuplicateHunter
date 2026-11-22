@@ -54,6 +54,8 @@ Namen und SHA-256-Inhaltswerte des künstlichen GUI-Testbestands sind nach Brows
 
 Native Windows-Builds und Windows-Dateisystem-/Webview-Tests gehören zum folgenden Plattform-Slice. Es gibt weiterhin keine veröffentlichte Desktop-Version, CI oder konfigurierte Remote-Integration.
 
+Ergänzung vom 23. November 2026: Die Linux-Abnahme umfasst inzwischen 117 Rust-Tests und drei zusätzliche Berichtvergleichstests; Browser-, Terminal- und native GUI-Prüfungen bleiben erfolgreich. Frontend-Linting ist hinzugekommen; TypeScript ist dafür kompatibel auf 6.0.3 festgelegt. Die GUI bezieht den zulässigen Standardpfad jetzt vom Rust-Backend. Windows-CI und native Tests sind konkret vorbereitet, aber noch nicht ausgeführt. Aktueller Stand: [V1-Abnahme](ACCEPTANCE.md).
+
 ## Referenzen
 
 - [Tauri: Rust-Kommandos](https://v2.tauri.app/develop/calling-rust/)

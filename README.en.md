@@ -18,7 +18,7 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
-Check the CLI/TUI, 105 Rust tests, five pseudoterminal checks, formatting and Clippy:
+Check the CLI/TUI, 107 Rust tests, five pseudoterminal checks, formatting and Clippy:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -31,6 +31,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 ```
 
 The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
+
+Currently passing: 117 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
 
 Scan synthetic demo files and load the saved report in English in the same container:
 

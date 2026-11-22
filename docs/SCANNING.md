@@ -107,7 +107,7 @@ Migration: `crates/dh-data/migrations/0001_initial.sql`, `PRAGMA user_version = 
 `scripts/test.ps1` baut das Image und führt offline im isolierten Non-root-Container aus:
 
 - `cargo fmt --all --check`
-- `cargo test --workspace --offline --locked`: 21 Analyse-, 20 Engine-, 9 Persistenz-, 12 Layout-, 24 CLI- und 19 TUI-Tests, insgesamt 105 erfolgreich.
+- CLI-/TUI-Lauf: 21 Analyse-, 20 Engine-, 11 Persistenz-/Abnahme-, 12 Layout-, 24 CLI- und 19 TUI-Tests, insgesamt 107 erfolgreich. Der Desktop-Lauf ergänzt zehn Rust-Tests und prüft den gesamten Workspace.
 - `cargo clippy --workspace --all-targets --offline --locked -- -D warnings`
 - Fünf echte Pseudoterminal-Prüfungen für interaktive Scan-/Report-Nutzung, Fehler, Demo, Abbruch und Terminalwiederherstellung; Details in [TUI.md](TUI.md).
 - Werkzeug-/Isolationsprüfung einschließlich verweigerter Schreiboperationen, unveränderter Fixture-Inhalte und tatsächlichem Docker-Inspect.
@@ -119,3 +119,5 @@ Abgedeckt sind insbesondere unterschiedliche Namen, gleiche Größe mit verschie
 Hashbasierte Gleichheit ist kein mathematisch absoluter Beweis. Einsparpotenzial misst keine Dateisystem-Deduplizierung, Kompression oder tatsächlich freigebbaren Blöcke. Lesezugriffe können vom Dateisystem verwaltete Zugriffszeiten beeinflussen; die Engine schreibt weder Inhalte noch Metadaten selbst.
 
 Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; Terminal-TUI und [Desktop-GUI](DESKTOP.md) nutzen dieselben Dienste. `dh-runtime` kapselt gemeinsame Hintergrundjobs und Sandbox-Regeln. Native Windows-Dateisystem-/Webview-Validierung folgt im Plattform-Slice. Die Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.
+
+Seit der Plattformvorbereitung existiert zusätzlich eine standardmäßig deaktivierte Windows-Hosted-Testvariante. Sie verwendet ausschließlich den run-spezifischen Fixture-/State-Bereich der kurzlebigen VM; normale Builds werden dadurch nicht für Host-Scans freigegeben. Windows-GNU-Cross-Prüfung ist erfolgreich, native Ausführung steht noch aus. Details: [ACCEPTANCE.md](ACCEPTANCE.md).
