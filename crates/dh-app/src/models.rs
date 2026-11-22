@@ -108,6 +108,7 @@ impl Default for NavigationState {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(tag = "action", rename_all = "snake_case")]
 pub enum NavigationAction {
+    SwitchView { view: ViewKind },
     OpenDirectory { id: String },
     Up,
     ShowDuplicates { directory_id: String },

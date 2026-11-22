@@ -55,6 +55,17 @@ impl AnalysisSession {
         let mut next = self.navigation.clone();
         let show_duplicates = matches!(&action, NavigationAction::ShowDuplicates { .. });
         match action {
+            NavigationAction::SwitchView { view } => {
+                next.view = view;
+                if view == ViewKind::Duplicates
+                    && next
+                        .selected_group_id
+                        .is_some_and(|id| !self.group_matches(id))
+                {
+                    next.selected_group_id = None;
+                    next.selected_file_id = None;
+                }
+            }
             NavigationAction::OpenDirectory { id }
             | NavigationAction::ShowDuplicates { directory_id: id } => {
                 self.index.require_directory(&id)?;
