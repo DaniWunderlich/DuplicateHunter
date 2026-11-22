@@ -1,6 +1,8 @@
 """Synthetic GUI data only; this script is run inside the isolated container."""
 from pathlib import Path
-base = Path('/workspace/fixtures/desktop-demo')
+import os
+fixture_base = Path(os.environ.get('DH_FIXTURE_BASE', '/workspace/fixtures'))
+base = fixture_base/'desktop-demo'
 for name in ['downloads', 'backup', 'photos', 'archive']:
     (base/name).mkdir(parents=True, exist_ok=True)
 content = b'Duplicate Hunter sample document\n' * 256
@@ -15,12 +17,12 @@ content = b'Duplicate Hunter sample document\n' * 256
 (base/'downloads/tiny').mkdir(exist_ok=True)
 for i in range(12): (base/f'downloads/tiny/item-{i}.txt').write_bytes(b'x')
 for i in range(12): (base/f'tiny-direct-{i}.txt').write_bytes(b'x')
-large=Path('/workspace/fixtures/desktop-large')
+large=fixture_base/'desktop-large'
 large.mkdir(exist_ok=True)
 for i in range(8):
     with (large/f'large-{i}.bin').open('wb') as file: file.truncate(64*1024*1024)
 # Enough real directory traversal for a person/browser to request cancellation
 # while discovery is still active; no artificial delay in the production engine.
 for i in range(30000): (large/f'empty-{i:05}').touch()
-Path('/workspace/state').mkdir(exist_ok=True)
-Path('/workspace/screenshots').mkdir(exist_ok=True)
+Path(os.environ.get('DH_STATE_BASE', '/workspace/state')).mkdir(exist_ok=True)
+Path(os.environ.get('DH_ARTIFACTS_DIR', '/workspace/screenshots')).mkdir(exist_ok=True)

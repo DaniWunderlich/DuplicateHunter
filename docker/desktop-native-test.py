@@ -1,7 +1,12 @@
 """Drive the real Linux WebKit Tauri process using W3C WebDriver, no browser mock."""
-import base64, json, pathlib, time, urllib.request, urllib.error
+import base64, json, os, pathlib, time, urllib.request, urllib.error
 BASE='http://127.0.0.1:4444'
 SESSION=None
+APPLICATION=os.environ.get('DH_NATIVE_BINARY','/opt/gui-target/debug/duplicate-hunter-desktop')
+FIXTURE=os.environ.get('DH_NATIVE_FIXTURE','/workspace/fixtures/desktop-demo')
+LARGE_FIXTURE=os.environ.get('DH_LARGE_FIXTURE','/workspace/fixtures/desktop-large')
+ARTIFACTS=pathlib.Path(os.environ.get('DH_ARTIFACTS_DIR','/workspace/screenshots'))
+FORBIDDEN=os.environ.get('WINDIR','/home')
 def request(method, path, data=None):
     body = None if data is None else json.dumps(data).encode()
     req=urllib.request.Request(BASE+path, data=body, method=method, headers={'Content-Type':'application/json'})
@@ -27,11 +32,11 @@ def click(text):
 def invoke(command, args):
     return execute('const done=arguments[arguments.length-1]; window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value})).catch(error=>done({error:String(error)}));',[command,args],True)
 try:
-    result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':'/opt/gui-target/debug/duplicate-hunter-desktop'}}}})
+    result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}})
     SESSION=result['sessionId']
-    wait('return document.querySelector("#roots") !== null')
+    wait('return document.querySelector("#roots") !== null && !document.querySelector("#roots").disabled')
     assert not execute('return document.body.textContent.includes("Browser-Testadapter")')
-    execute('const e=document.querySelector("#roots"); const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set; setter.call(e,"/workspace/fixtures/desktop-demo");e.dispatchEvent(new Event("input",{bubbles:true}));')
+    execute('const e=document.querySelector("#roots"); const setter=Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype,"value").set; setter.call(e,arguments[0]);e.dispatchEvent(new Event("input",{bubbles:true}));',[FIXTURE])
     click('Scan starten ↗')
     wait('return document.querySelector(".treemap svg") !== null')
     assert execute('return document.body.textContent.includes("Vollständig")')
@@ -44,7 +49,7 @@ try:
     assert execute('return document.querySelector(".hash").textContent.length===64')
     execute('document.querySelector(".locations button").click()')
     wait('return document.querySelector(".tile.selected") !== null')
-    host=invoke('start_scan',{'request':{'roots':['/home'],'workers':2,'max_open_files':2,'language':'de'}})
+    host=invoke('start_scan',{'request':{'roots':[FORBIDDEN],'workers':2,'max_open_files':2,'language':'de'}})
     assert 'error' in host and 'Container-Testverzeichnisse' in host['error'], host
     forbidden=invoke('plugin:fs|read_text_file',{'path':'/etc/passwd'})
     assert 'error' in forbidden, forbidden
@@ -59,8 +64,8 @@ try:
     else: raise AssertionError('Native saved-report load timed out')
     assert current['has_scan'] and current['error'] is None, current
     screenshot=request('GET',f'/session/{SESSION}/screenshot')
-    pathlib.Path('/workspace/screenshots/native-tauri.png').write_bytes(base64.b64decode(screenshot))
-    assert invoke('start_scan',{'request':{'roots':['/workspace/fixtures/desktop-large'],'workers':2,'max_open_files':2,'language':'de'}})=={'value':None}
+    (ARTIFACTS/'native-tauri.png').write_bytes(base64.b64decode(screenshot))
+    assert invoke('start_scan',{'request':{'roots':[LARGE_FIXTURE],'workers':2,'max_open_files':2,'language':'de'}})=={'value':None}
     assert invoke('desktop_status',{})['value']['busy']
     assert invoke('cancel_scan',{})=={'value':None}
     wait('return document.querySelector(".state-pill").textContent === "Abgebrochen"')
