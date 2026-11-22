@@ -3,7 +3,7 @@ FROM rust:1.100.0-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6
 
 # Download/install tools only at image build time. Test runs have no network.
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    build-essential pkg-config ca-certificates curl file git sqlite3 \
+    build-essential pkg-config ca-certificates curl file git sqlite3 python3 \
     libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
     libayatana-appindicator3-dev librsvg2-dev \
     xvfb xauth webkit2gtk-driver \
@@ -54,5 +54,7 @@ RUN cargo fetch --locked \
 COPY docker/run-tests.sh /opt/sandbox/run-tests.sh
 COPY docker/demo.sh /opt/sandbox/demo.sh
 COPY docker/analysis-demo.sh /opt/sandbox/analysis-demo.sh
+COPY docker/tui-pty-test.py /opt/sandbox/tui-pty-test.py
+COPY docker/tui-demo.sh /opt/sandbox/tui-demo.sh
 USER 10001:10001
 WORKDIR /workspace
