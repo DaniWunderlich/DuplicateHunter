@@ -2,9 +2,9 @@
 
 [Deutsch](README.md)
 
-A local application for finding and visualising identical files on Windows and Linux. A shared Rust engine will power a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`).
+A local application for finding and visualising identical files for Windows and Linux. A shared Rust engine powers a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`). Application checks currently run under Linux in Docker; native Windows validation is still pending.
 
-**Status:** the Rust engine, CLI and interactive terminal TUI are implemented in the Docker sandbox: staged BLAKE3 detection, hardlinks, German/English, text/JSON output and SQLite reports. The TUI provides a treemap, duplicate list, search, filters and linked navigation through the shared application logic. The desktop GUI is still to follow. V1 only reads scanned files.
+**Status:** the Rust engine, CLI, terminal TUI and desktop GUI are implemented in the Docker sandbox: staged BLAKE3 detection, hardlinks, German/English, text/JSON output and SQLite reports. Both interfaces provide a treemap, duplicate list, search, filters and linked navigation through shared application logic. The GUI adds light/dark appearance and resource settings. V1 only reads scanned files.
 
 ## Development
 
@@ -18,11 +18,19 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
-Check the application, all 105 Rust tests, five pseudoterminal checks, formatting and Clippy:
+Check the CLI/TUI, 105 Rust tests, five pseudoterminal checks, formatting and Clippy:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
 ```
+
+Additionally check the desktop GUI, the entire Rust workspace, Playwright and real native Tauri/WebKit integration:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1 -ExportScreenshots
+```
+
+The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
 
 Scan synthetic demo files and load the saved report in English in the same container:
 

@@ -2,9 +2,9 @@
 
 [English](README.en.md)
 
-Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien unter Windows und Linux. Eine gemeinsame Rust-Engine soll Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`) versorgen.
+Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien für Windows und Linux. Eine gemeinsame Rust-Engine versorgt Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`). Bisherige Anwendungsprüfungen laufen unter Linux in Docker; native Windows-Validierung folgt.
 
-**Stand:** Rust-Engine, CLI und interaktive Terminal-TUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. Die TUI bietet Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die Desktop-GUI folgt. V1 liest gescannte Dateien ausschließlich.
+**Stand:** Rust-Engine, CLI, Terminal-TUI und Desktop-GUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. GUI und TUI bieten Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die GUI ergänzt Hell/Dunkel und Ressourceneinstellungen. V1 liest gescannte Dateien ausschließlich.
 
 ## Entwicklung
 
@@ -18,11 +18,19 @@ Der Befehl baut das Image, prüft Werkzeuge und Isolation und entfernt seinen Te
 
 Docker legt Images und Build-Cache in seinem eigenen Speicher ab. Die Anwendung erhält keinen Zugriff auf persönliche Host-Dateien.
 
-Anwendung einschließlich aller 105 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
+CLI/TUI einschließlich 105 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
 ```
+
+Desktop-GUI zusätzlich einschließlich des gesamten Rust-Workspace, Playwright und echter nativer Tauri-/WebKit-Integration prüfen:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1 -ExportScreenshots
+```
+
+Die GUI läuft dabei auf einer virtuellen Anzeige im Container. Erzeugte Screenshots werden optional nach `.tmp/desktop-screenshots/` kopiert, ohne Host-Mount für die Anwendung. Architektur und Bedienung: [Desktop-GUI](docs/DESKTOP.md).
 
 Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
 

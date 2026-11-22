@@ -118,4 +118,4 @@ Abgedeckt sind insbesondere unterschiedliche Namen, gleiche Größe mit verschie
 
 Hashbasierte Gleichheit ist kein mathematisch absoluter Beweis. Einsparpotenzial misst keine Dateisystem-Deduplizierung, Kompression oder tatsächlich freigebbaren Blöcke. Lesezugriffe können vom Dateisystem verwaltete Zugriffszeiten beeinflussen; die Engine schreibt weder Inhalte noch Metadaten selbst.
 
-Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; die Terminal-TUI nutzt sie seit Slice 3. Windows-Code, native Windows-Dateisystemsemantik und Desktop-GUI folgen in den geplanten späteren Schritten. Die Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.
+Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; Terminal-TUI und [Desktop-GUI](DESKTOP.md) nutzen dieselben Dienste. `dh-runtime` kapselt gemeinsame Hintergrundjobs und Sandbox-Regeln. Native Windows-Dateisystem-/Webview-Validierung folgt im Plattform-Slice. Die Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.

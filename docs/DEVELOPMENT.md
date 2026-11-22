@@ -51,7 +51,15 @@ Slice 1 wurde anschließend erfolgreich geprüft: 20 Engine-, 9 SQLite- und 15 C
 
 Stand nach Slice 2: **84 erfolgreiche Tests** (21 gemeinsame Analyse, 20 Engine, 9 SQLite, 12 Treemap-Layout, 22 CLI), Formatierung und Clippy ohne Warnungen. Die weiterhin isolierte Sandbox wurde erneut per Docker-Inspect bestätigt. Text-/JSON-Analyse-Demo erfolgreich ausgeführt: 6 Dateien / 62 B im ausgewählten Bereich, 3 normierte Rechtecke einschließlich eines „Weitere“-Bereichs und ein Nullgewicht-Eintrag. Architektur und Semantik: [ANALYSIS.md](ANALYSIS.md).
 
-Aktueller Stand nach Slice 3: **105 erfolgreiche Rust-Tests** (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung und Clippy ohne Warnungen. Fünf echte Pseudoterminal-Prüfungen bestätigen Scan, Laden, Fehlerbehandlung, interaktiven Demo-Start, Abbruch und Terminalwiederherstellung. Python 3 wird dafür ausdrücklich im Image installiert; keine Host-Abhängigkeit. Docker-Isolation erneut erfolgreich geprüft. Der letzte Neubau verwendete wegen eines hängenden Cargo-Paketindexes das bereits vorhandene Entwicklungsimage als Abhängigkeitsbasis, aktuelle Quellen und `cargo build --offline --locked`, ohne Netzwerk; anschließend lief `scripts/test.ps1 -SkipBuild` vollständig erfolgreich. React/Tauri und native Windows-Anwendung stehen weiterhin aus. Bedienung: [TUI.md](TUI.md).
+Stand nach Slice 3: **105 erfolgreiche Rust-Tests** (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung und Clippy ohne Warnungen. Fünf echte Pseudoterminal-Prüfungen bestätigen Scan, Laden, Fehlerbehandlung, interaktiven Demo-Start, Abbruch und Terminalwiederherstellung. Python 3 wird dafür ausdrücklich im Image installiert; keine Host-Abhängigkeit. Docker-Isolation erneut erfolgreich geprüft. Der damalige letzte Neubau verwendete wegen eines hängenden Cargo-Paketindexes das bereits vorhandene Entwicklungsimage als Abhängigkeitsbasis, aktuelle Quellen und `cargo build --offline --locked`, ohne Netzwerk; anschließend lief `scripts/test.ps1 -SkipBuild` vollständig erfolgreich. Bedienung: [TUI.md](TUI.md).
+
+Aktueller Stand nach Slice 4: **115 Rust-Tests, acht Playwright-Tests, fünf Pseudoterminal-Prozesse und echte native Tauri-/WebKit-Integration erfolgreich**. Der reguläre Desktop-Docker-Build, TypeScript-Prüfung, Vite-Build, Rust-Formatierung und Clippy ohne Warnungen sind abgenommen. Scan, SQLite-Laden, Abbruch und Navigation laufen über die gemeinsame Rust-Basis; Namen und Inhalte des künstlichen GUI-Testbestands sind unverändert. Docker-Inspect erneut erfolgreich, sechs Screenshots exportiert und gesichtet, eigene Testcontainer entfernt. Kein Host-App-Start. Native Windows-Prüfungen bleiben offen. Details: [DESKTOP.md](DESKTOP.md).
+
+Zusätzliche vollständige Desktop-Prüfung, optional mit Screenshot-Export in das ignorierte Projektverzeichnis:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1 -ExportScreenshots
+```
 
 Vollständiger Anwendungsprüflauf einschließlich Image-Build und Isolationsprüfung:
 
@@ -78,17 +86,17 @@ Die Entwicklungsversion benötigt `DUPLICATE_HUNTER_SANDBOX=1` (in Compose geset
 - Image und Fixtures werden zur Laufzeit über ein unveränderliches Root-Dateisystem bereitgestellt.
 - Ausschließlich `/workspace`, `/tmp` und Docker-übliche temporäre Systembereiche sind beschreibbar. Build-Ausgaben und eigene SQLite-Dateien gehören nach `/workspace`; Daten verschwinden mit dem Container.
 - Non-root UID/GID 10001, alle Capabilities entfernt, Privilegienerhöhung gesperrt, Ressourcen begrenzt, kein Runtime-Netzwerk und keine veröffentlichten Ports.
-- `.dockerignore` lässt nur Docker-Hilfsdateien, Toolchain-/Cargo-Manifeste, Lockfile sowie Rust-Quellen, Migrationen und Tests der freigegebenen Workspace-Pfade in den Build-Kontext. `.git`, persönliche Daten und `.env` werden nicht übertragen.
+- `.dockerignore` lässt nur Docker-Hilfsdateien, Toolchain-/Cargo-Manifeste, Lockfiles sowie Rust-/Frontend-Quellen, das Anwendungssymbol, Migrationen und Tests der freigegebenen Workspace-Pfade in den Build-Kontext. `.git`, persönliche Daten, `node_modules`, Build-Ausgaben und `.env` werden nicht übertragen.
 
 Docker speichert heruntergeladene Images und Build-Cache auf dem Host in seinem eigenen Speicher. Die Isolation verhindert den Zugriff der entwickelten Anwendung auf Host-Dateien; Docker selbst benötigt weiterhin Speicherplatz. Dies ersetzt keine VM-Isolation gegen Schwachstellen im Container-Runtime-Kernel.
 
 ## Quellcode und Abhängigkeiten
 
-Quellcode wird nach `/opt/project` in das Image kopiert. Die Tests kopieren ihn nach `/workspace/project` und legen Build-Ausgaben unter `/workspace/target` ab. Kein beschreibbares Quellcode-Mount vom Host. Ein Testlauf verändert weder lokale Quellen noch ein Host-Testverzeichnis.
+Quellcode wird nach `/opt/project` in das Image kopiert. CLI-/TUI-Tests kopieren ihn nach `/workspace/project` und legen Build-Ausgaben unter `/workspace/target` ab. Der Desktop-Target kompiliert die Rust-Testprogramme bereits offline im Image und führt sie anschließend im Non-root-Container aus; nur der Browser-Testbuild entsteht im tmpfs. Kein beschreibbares Quellcode-Mount vom Host. Ein Testlauf verändert weder lokale Quellen noch ein Host-Testverzeichnis. Der optionale Wrapper-Export schreibt ausschließlich erzeugte Screenshots nach `.tmp/desktop-screenshots/`, ohne der App Host-Zugriff zu geben.
 
-Abhängigkeiten werden beim Image-Build mittels `cargo fetch --locked` geladen; Build und Tests arbeiten anschließend offline mit `--locked`. Neue Versionen erfordern einen Image-Neubau. `Cargo.lock` ist versioniert. Die Docker-Buildstufe `dependency-lock` ist nur für eine bewusste Lockfile-Aktualisierung vorgesehen; normale Builds verwenden die Stufe `dev`. Keine Docker-CLI im Container und keine Verbindung zu bestehenden Host-Diensten. SQLite ist über rusqlite eingebunden und benötigt keinen separaten Datenbankserver.
+Abhängigkeiten werden beim Image-Build mittels `cargo fetch --locked` und für das Frontend `npm ci --ignore-scripts` geladen; Build und Tests arbeiten anschließend offline mit den Lockfiles. Neue Versionen erfordern einen Image-Neubau. `Cargo.lock` und `apps/desktop/package-lock.json` sind versioniert. Die Docker-Buildstufe `dependency-lock` ist nur für eine bewusste Rust-Lockfile-Aktualisierung vorgesehen; normale Builds verwenden `dev` für CLI/TUI oder `desktop` für die zusätzliche GUI-Abnahme. Keine Docker-CLI im Container und keine Verbindung zu bestehenden Host-Diensten. SQLite ist über rusqlite eingebunden und benötigt keinen separaten Datenbankserver.
 
-Playwright-Browser und `tauri-driver` sind noch nicht installiert; ihre konkreten Versionen werden mit dem GUI-Testprojekt festgelegt. Systembibliotheken und virtuelle Anzeige sind vorbereitet. Windows-Builds, native Tauri-Integration und Windows-Dateisystemsemantik sind noch nicht validiert.
+Playwright 1.65.1 einschließlich zugehörigem Chromium sowie tauri-driver 2.1.0 werden ausschließlich im Desktop-Image installiert. Native Linux-Tauri-Integration ist mit Xvfb und WebKitWebDriver geprüft. Die Browser-Tests verwenden einen gekennzeichneten Testadapter; sie ersetzen diesen nativen Nachweis nicht. Windows-Builds und Windows-Dateisystem-/Webview-Semantik sind weiterhin nicht validiert.
 
 ## Referenzen
 

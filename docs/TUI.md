@@ -66,7 +66,7 @@ Breite Terminals zeigen Treemap, Eintragsliste und Details nebeneinander. Schmal
 
 ## Ausführung und Sicherheit
 
-`apps/terminal/src/tui/` trennt Editor, Zustandssteuerung, Rendering, Hintergrundjobs und Terminal-Lebenszyklus. Es werden weder Dateierkennung, Gruppenfilter noch Speicherkennzahlen in der Oberfläche nachgebaut.
+`apps/terminal/src/tui/` trennt Editor, Zustandssteuerung, Rendering und Terminal-Lebenszyklus. Seit dem Desktop-Slice liegen Hintergrundjobs, Sandbox-Prüfungen und Sprachbasis gemeinsam in `dh-runtime`; die Terminalmodule exportieren diese für bestehende Aufrufer weiter. Es werden weder Dateierkennung, Gruppenfilter noch Speicherkennzahlen in der Oberfläche nachgebaut.
 
 Scan, SQLite-Laden/-Speichern und Aufbau des Scanindexes laufen in einem benannten Hintergrundthread. Fortschritt überschreibt einen einzigen gemeinsamen aktuellen Stand; für das abschließende Ergebnis existiert ein begrenzter Kanal. Die Tastaturschleife pollt Events während der Arbeit weiter und aktualisiert nur die Darstellung. Ansichtsnavigation und Layout benutzen den vorbereiteten In-Memory-Index.
 
@@ -85,4 +85,4 @@ Ein Terminal-Guard stellt Raw-Modus, sichtbaren Cursor und Hauptbildschirm auch 
 
 Am 22. November 2026 erfolgreich geprüft: 105 Rust-Tests (21 gemeinsame Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung, Clippy ohne Warnungen und alle fünf Pseudoterminal-Fälle. Die erzeugten 100 × 30-Textframes für Treemap und Duplikatliste wurden gesichtet: Verzeichnisse, Gruppen, Fundorte, Details mit umgebrochenem Hash und Bedienhinweise sind sichtbar. Docker-Inspect bestätigt unveränderte Isolation; die Testcontainer wurden entfernt.
 
-Der abschließende Quellstand wurde nach einer Störung des Cargo-Paketindexes offline auf Basis des zuvor gebauten Entwicklungsimages mit denselben gesperrten Abhängigkeiten neu kompiliert und anschließend mit `scripts/test.ps1 -SkipBuild` vollständig geprüft. Ein erstmaliger Image-Build benötigt weiterhin Downloads. Native Windows-Terminaltests, GUI und bildschirmbezogene Plattformunterschiede bleiben für spätere Schritte offen.
+Der abschließende Quellstand dieses Terminal-Slices wurde nach einer Störung des Cargo-Paketindexes offline auf Basis des zuvor gebauten Entwicklungsimages mit denselben gesperrten Abhängigkeiten neu kompiliert und anschließend mit `scripts/test.ps1 -SkipBuild` vollständig geprüft. Ein erstmaliger Image-Build benötigt weiterhin Downloads. Die zusätzliche Desktop-Abnahme ist inzwischen in [DESKTOP.md](DESKTOP.md) dokumentiert; native Windows-Terminaltests und bildschirmbezogene Plattformunterschiede bleiben offen.

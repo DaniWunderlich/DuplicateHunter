@@ -14,7 +14,7 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfile, Terminaloberfläche und Container-Tests. Desktop-GUI, CI und Remote-Konfiguration sind noch nicht eingerichtet.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. CI und Remote-Konfiguration sind noch nicht eingerichtet.
 
 Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`; Terminaloberfläche: `feature/terminal-tui`.
 
@@ -66,8 +66,6 @@ Status: am 22. November 2026 in der Linux-Docker-Sandbox umgesetzt und geprüft.
 
 Alle 105 Rust-Tests (21 Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung, Clippy und fünf echte Pseudoterminal-Prüfungen erfolgreich. Docker-Inspect bestätigt weiterhin keine Host-Mounts, Volumes, Ports oder Runtime-Netzwerk. Der abschließende Neubau erfolgte nach einer Störung des Paketindexes offline aus dem zuvor gebauten Entwicklungsimage mit denselben gesperrten Abhängigkeiten und aktuellen Quellen. Interaktive Demo und Bedienung: [TUI.md](TUI.md).
 
-**Nächster Schritt: Slice 4 – Desktop-GUI.** Native Windows-Abnahme bleibt weiterhin offen.
-
 ## Slice 4 – Desktop-GUI
 
 Tauri 2 / React / TypeScript / Vite. Tauri-Kommandos und Events adaptieren dieselben Rust-Services. Keine duplizierte Fachlogik in TypeScript.
@@ -77,6 +75,12 @@ Tauri 2 / React / TypeScript / Vite. Tauri-Kommandos und Events adaptieren diese
 - Playwright für React-Interaktionen und gezielte Screenshots, mit ausdrücklich gekennzeichnetem Testadapter für Tauri-Kommandos.
 - Native Tauri-Integration zusätzlich unter Linux mit Xvfb, WebKitWebDriver und `tauri-driver` testen. Ein bestandener Browser-Test belegt keine funktionierende native IPC- oder Dateisystemanbindung.
 - Keine Anwendungs-Serverarchitektur einführen. Falls Browser-Tests einen Testserver benötigen, nur isoliert innerhalb einer dafür vorgesehenen Testumgebung, ohne Host-Dateizugriff.
+
+Status: am 22. November 2026 umgesetzt und über den regulären Desktop-Docker-Build erfolgreich abgenommen. Die native Tauri-/React-Anwendung bietet Scanstart, Fortschritt/Abbruch, SQLite-Laden, SVG-Treemap mit allen Modi, Drill-down und „Weitere“, Breadcrumbs, Gruppenfilter/-sortierung, sämtliche Fundorte, Dateireveal und Einstellungen für Sprache, Darstellung und Ressourcengrenzen. `dh-runtime` teilt Hintergrundjobs und Sandbox-Regeln mit der TUI; React dupliziert keine Fachlogik. Umsetzung auf `feature/desktop-gui`.
+
+115 Rust-Tests, acht Playwright-Tests, fünf echte Terminal-Prozesstests und der separate native Tauri-/WebKit-Ablauf erfolgreich. Formatierung, TypeScript, Vite-Build und Clippy ohne Warnungen geprüft. Screenshots einschließlich schmaler Ansicht und Hell/Dunkel gesichtet. Inhalte und Dateinamen des GUI-Testbestands unverändert; Docker-Isolation per Inspect bestätigt. Kein Host-App-Start und keine Windows-Abnahme behauptet. Bedienung, genaue Werkzeugversionen und Prüfgrenzen: [DESKTOP.md](DESKTOP.md).
+
+**Nächster Schritt: Slice 5 – Plattformvalidierung und V1-Abnahme.** Dafür bleibt eine isolierte Windows-Testumgebung erforderlich; persönliche Host-Verzeichnisse bleiben außerhalb der Freigabe.
 
 ## Slice 5 – Plattformvalidierung und V1-Abnahme
 
