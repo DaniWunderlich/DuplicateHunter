@@ -11,6 +11,8 @@ dh-data = { path = "../../crates/dh-data" }
 dh-app = { path = "../../crates/dh-app" }
 clap.workspace = true
 ctrlc.workspace = true
+crossterm.workspace = true
+ratatui.workspace = true
 serde_json.workspace = true
 
 [dev-dependencies]

@@ -1,14 +1,13 @@
 mod analysis;
-mod ui;
+use dphunt::{sandbox, tui, ui};
 
 use clap::{Arg, ArgAction, Command, error::ErrorKind};
-use dh_core::{ScanControl, ScanError, ScanOptions, ScanStatus, path_without_links, scan};
+use dh_core::{ScanControl, ScanError, ScanOptions, ScanStatus, scan};
 use dh_data::Database;
 use std::{
     ffi::OsString,
-    fs,
     io::{self, Write},
-    path::{Component, Path, PathBuf},
+    path::PathBuf,
     process::ExitCode,
     sync::{Arc, Mutex},
     time::{Duration, Instant},
@@ -51,6 +50,66 @@ fn command(language: Language) -> Command {
             "Duplicate Hunter – read-only file analysis (Docker sandbox)",
         ))
         .subcommand_required(true)
+        .subcommand(
+            base("tui")
+                .about(text(
+                    language,
+                    "Interaktive Terminaloberfläche öffnen",
+                    "Open the interactive terminal interface",
+                ))
+                .arg(
+                    Arg::new("roots")
+                        .num_args(0..)
+                        .value_parser(clap::value_parser!(PathBuf))
+                        .help(text(
+                            language,
+                            "Optionale Scanwurzeln; mit Angabe sofort scannen",
+                            "Optional scan roots; start scanning when supplied",
+                        )),
+                )
+                .arg(
+                    Arg::new("scan-id")
+                        .long("scan-id")
+                        .conflicts_with("roots")
+                        .help(text(
+                            language,
+                            "Gespeicherten Scan laden; Standard ist der neueste",
+                            "Load a saved scan; defaults to the latest",
+                        )),
+                )
+                .arg(
+                    Arg::new("workers")
+                        .long("workers")
+                        .default_value("4")
+                        .value_parser(clap::value_parser!(u16).range(1..=64))
+                        .help(text(
+                            language,
+                            "Hash-Worker (1–64, Standard 4)",
+                            "Hash workers (1–64, default 4)",
+                        )),
+                )
+                .arg(
+                    Arg::new("max-open-files")
+                        .long("max-open-files")
+                        .default_value("4")
+                        .value_parser(clap::value_parser!(u16).range(1..=256))
+                        .help(text(
+                            language,
+                            "Gleichzeitige Hash-Dateien (1–256, Standard 4)",
+                            "Concurrent hash files (1–256, default 4)",
+                        )),
+                )
+                .arg(
+                    Arg::new("no-color")
+                        .long("no-color")
+                        .action(ArgAction::SetTrue)
+                        .help(text(
+                            language,
+                            "Darstellung ohne Farben",
+                            "Display without colours",
+                        )),
+                ),
+        )
         .subcommand_help_heading(text(language, "Befehle", "Commands"))
         .arg(
             Arg::new("language")
@@ -205,16 +264,7 @@ fn main() -> ExitCode {
 type AppResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
-    if std::env::var("DUPLICATE_HUNTER_SANDBOX").as_deref() != Ok("1")
-        || !Path::new("/.dockerenv").exists()
-    {
-        return Err(text(
-            language,
-            "Diese Entwicklungsversion läuft ausschließlich in der Docker-Sandbox.",
-            "This development version runs exclusively in the Docker sandbox.",
-        )
-        .into());
-    }
+    sandbox::ensure(language)?;
     let database = matches
         .get_one::<PathBuf>("database")
         .expect("default database");
@@ -223,8 +273,50 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         .is_some_and(|f| f == "json");
     let quiet = matches.get_flag("quiet");
     let (subcommand, options) = matches.subcommand().expect("required command");
+    if subcommand == "tui" {
+        if json {
+            eprintln!(
+                "{}",
+                text(
+                    language,
+                    "Die TUI verwendet kein JSON-Ausgabeformat.",
+                    "The TUI does not use JSON output."
+                )
+            );
+            return Ok(2);
+        }
+        let roots: Vec<PathBuf> = options
+            .get_many::<PathBuf>("roots")
+            .map(|r| r.cloned().collect())
+            .unwrap_or_default();
+        let auto_scan = !roots.is_empty();
+        if auto_scan && let Err(error) = sandbox::validate_roots(&roots, language) {
+            eprintln!("{error}");
+            return Ok(2);
+        }
+        return tui::run(
+            tui::TuiConfig {
+                roots: if roots.is_empty() {
+                    vec![PathBuf::from("/opt/fixtures")]
+                } else {
+                    roots
+                },
+                database: database.clone(),
+                workers: usize::from(*options.get_one::<u16>("workers").expect("default workers")),
+                max_open_files: usize::from(
+                    *options
+                        .get_one::<u16>("max-open-files")
+                        .expect("default file limit"),
+                ),
+            },
+            language,
+            options.get_flag("no-color"),
+            options.get_one::<String>("scan-id").cloned(),
+            auto_scan,
+        );
+    }
     if subcommand == "report" {
-        let database = database_path(database, false, language)?;
+        let database = sandbox::database_path(database, false, language)?;
         if !database.exists() {
             eprintln!(
                 "{}",
@@ -289,11 +381,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         .cloned()
         .collect();
     for root in &roots {
-        let normal = normalise_absolute(root)?;
-        if ![Path::new("/opt/fixtures"), Path::new("/workspace/fixtures")]
-            .iter()
-            .any(|base| normal.starts_with(base))
-        {
+        if !sandbox::allowed_root(root)? {
             eprintln!(
                 "{}: {}",
                 text(
@@ -307,7 +395,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         }
     }
     // Validate the state destination before scanning or creating application files.
-    let database = database_path(database, true, language)?;
+    let database = sandbox::database_path(database, true, language)?;
     let last = Arc::new(Mutex::new(Instant::now() - Duration::from_secs(1)));
     let control = ScanControl::with_observer(move |event| {
         if quiet {
@@ -376,65 +464,4 @@ fn status_code(status: ScanStatus) -> u8 {
         ScanStatus::Partial => 1,
         ScanStatus::Cancelled => 130,
     }
-}
-
-fn normalise_absolute(path: &Path) -> io::Result<PathBuf> {
-    let absolute = if path.is_absolute() {
-        path.to_owned()
-    } else {
-        std::env::current_dir()?.join(path)
-    };
-    let mut normal = PathBuf::new();
-    for component in absolute.components() {
-        match component {
-            Component::ParentDir => {
-                normal.pop();
-            }
-            Component::CurDir => {}
-            _ => normal.push(component.as_os_str()),
-        }
-    }
-    Ok(normal)
-}
-
-fn database_path(path: &Path, create: bool, language: Language) -> AppResult<PathBuf> {
-    let normal = normalise_absolute(path)?;
-    let base = Path::new("/workspace/state");
-    let denied = text(
-        language,
-        "Die Datenbank muss außerhalb der Scandaten unter /workspace/state liegen; Links sind unzulässig.",
-        "The database must be outside scan data under /workspace/state; links are forbidden.",
-    );
-    if !normal.starts_with(base) || normal == base {
-        return Err(denied.into());
-    }
-    if create {
-        fs::create_dir_all(base)?;
-    }
-    if base.exists() {
-        path_without_links(base).map_err(|_| denied)?;
-    }
-    let parent = normal.parent().ok_or(denied)?;
-    // Allow only existing subdirectories, avoiding unexpected directory creation.
-    if parent.exists() {
-        let canonical = path_without_links(parent).map_err(|_| denied)?;
-        if !canonical.starts_with(base) {
-            return Err(denied.into());
-        }
-    } else if create {
-        return Err(denied.into());
-    }
-    if normal.symlink_metadata().is_ok() {
-        path_without_links(&normal).map_err(|_| denied)?;
-        let file = dh_core::open_readonly(&normal)?;
-        // A state file hardlinked to scan data must never be opened for writing.
-        #[cfg(unix)]
-        {
-            use std::os::unix::fs::MetadataExt;
-            if file.metadata()?.nlink() > 1 {
-                return Err(denied.into());
-            }
-        }
-    }
-    Ok(normal)
 }
