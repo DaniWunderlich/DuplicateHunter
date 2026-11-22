@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+bash /opt/sandbox/check.sh
+cp -R /opt/project /workspace/project
+cd /workspace/project
+cargo fmt --all --check
+cargo test --workspace --offline --locked
+cargo clippy --workspace --all-targets --offline --locked -- -D warnings
+echo 'PASS: application formatting, Clippy and workspace tests in isolated container'

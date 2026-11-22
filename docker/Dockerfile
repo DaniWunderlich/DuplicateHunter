@@ -1,5 +1,5 @@
 FROM node:26.13.0-bookworm-slim@sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68 AS node
-FROM rust:1.100.0-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6defdc3d19a0e291951b7a37
+FROM rust:1.100.0-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6defdc3d19a0e291951b7a37 AS tools
 
 # Download/install tools only at image build time. Test runs have no network.
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -34,3 +34,24 @@ COPY docker/check.sh /opt/sandbox/check.sh
 USER 10001:10001
 WORKDIR /workspace
 CMD ["bash", "/opt/sandbox/check.sh"]
+
+FROM tools AS sources
+USER root
+WORKDIR /opt/project
+COPY Cargo.toml rust-toolchain.toml ./
+COPY crates/ ./crates/
+COPY apps/terminal/ ./apps/terminal/
+
+# Used only when deliberately updating the checked-in dependency lockfile.
+FROM sources AS dependency-lock
+RUN cargo generate-lockfile
+
+FROM sources AS dev
+COPY Cargo.lock ./
+RUN cargo fetch --locked \
+    && CARGO_TARGET_DIR=/opt/build cargo build --offline --locked \
+    && cp /opt/build/debug/dphunt /usr/local/bin/dphunt
+COPY docker/run-tests.sh /opt/sandbox/run-tests.sh
+COPY docker/demo.sh /opt/sandbox/demo.sh
+USER 10001:10001
+WORKDIR /workspace

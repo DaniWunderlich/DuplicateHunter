@@ -1,4 +1,4 @@
-param([switch]$SkipBuild)
+param([switch]$SkipBuild, [switch]$Application)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $containerName = 'duplicate-hunter-check-' + [guid]::NewGuid().ToString('N')
@@ -10,7 +10,11 @@ if (-not $SkipBuild) {
 }
 
 try {
-    & docker @composeArgs run --no-deps --name $containerName dev
+    if ($Application) {
+        & docker @composeArgs run --no-deps --name $containerName dev bash /opt/sandbox/run-tests.sh
+    } else {
+        & docker @composeArgs run --no-deps --name $containerName dev
+    }
     if ($LASTEXITCODE -ne 0) { throw 'Sandbox readiness checks failed.' }
 
     $raw = & docker inspect $containerName
