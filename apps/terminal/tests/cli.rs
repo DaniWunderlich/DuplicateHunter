@@ -341,3 +341,222 @@ fn subsequent_scans_rehash_files_instead_of_reusing_stored_hashes() {
     assert_eq!(second["stats"]["bytes_read"], 16);
     assert_eq!(first["duplicate_groups"], second["duplicate_groups"]);
 }
+
+#[test]
+fn analysis_report_scopes_filters_but_keeps_all_group_locations() {
+    let fixture = Fixture::new();
+    fs::create_dir(fixture.root.path().join("inside")).unwrap();
+    fs::write(fixture.root.path().join("inside/name.TXT"), b"same").unwrap();
+    success(&fixture.scan("json", "de"));
+    let before = fs::read(fixture.db()).unwrap();
+    let output = fixture
+        .command()
+        .args(["report", "--analysis", "--format", "json", "--directory"])
+        .arg(fixture.root.path().join("inside"))
+        .args(["--extension", ".txt", "--search", "NAME", "--min-size", "4"])
+        .output()
+        .unwrap();
+    success(&output);
+    let view = json(&output);
+    assert_eq!(view["duplicate_summary"]["group_count"], 1);
+    assert_eq!(view["duplicate_summary"]["matching_location_count"], 1);
+    assert_eq!(view["duplicate_summary"]["location_count"], 3);
+    assert_eq!(view["directory"]["total_size"], 4);
+    assert_eq!(
+        view["duplicate_groups"][0]["locations"]
+            .as_array()
+            .unwrap()
+            .len(),
+        3
+    );
+    assert_eq!(fs::read(fixture.db()).unwrap(), before);
+    assert!(output.stderr.is_empty());
+}
+
+#[test]
+fn analysis_reveal_selects_file_in_treemap_and_keeps_query() {
+    let fixture = Fixture::new();
+    let scan = fixture.scan("json", "de");
+    success(&scan);
+    let file_id = json(&scan)["files"][0]["id"].as_u64().unwrap().to_string();
+    let output = fixture
+        .command()
+        .args([
+            "report",
+            "--analysis",
+            "--format",
+            "json",
+            "--reveal-file",
+            &file_id,
+            "--search",
+            "does-not-match",
+        ])
+        .output()
+        .unwrap();
+    success(&output);
+    let view = json(&output);
+    assert_eq!(
+        view["navigation"]["selected_file_id"]
+            .as_u64()
+            .unwrap()
+            .to_string(),
+        file_id
+    );
+    assert_eq!(view["navigation"]["view"], "treemap");
+    assert_eq!(view["query"]["search"], "does-not-match");
+    assert!(view["duplicate_groups"].as_array().unwrap().is_empty());
+    assert_eq!(view["children"].as_array().unwrap().len(), 2);
+}
+
+#[test]
+fn analysis_reports_are_language_independent_and_old_raw_report_is_preserved() {
+    let fixture = Fixture::new();
+    let scan = fixture.scan("json", "de");
+    success(&scan);
+    let de = fixture
+        .command()
+        .args(["report", "--analysis", "--format", "json"])
+        .output()
+        .unwrap();
+    let en = fixture
+        .command()
+        .args([
+            "report",
+            "--analysis",
+            "--format",
+            "json",
+            "--language",
+            "en",
+        ])
+        .output()
+        .unwrap();
+    success(&de);
+    success(&en);
+    assert_eq!(json(&de), json(&en));
+    let raw = fixture
+        .command()
+        .args(["report", "--format", "json"])
+        .output()
+        .unwrap();
+    success(&raw);
+    assert_eq!(json(&raw), json(&scan));
+    let text = fixture
+        .command()
+        .args(["report", "--analysis", "--language", "en"])
+        .output()
+        .unwrap();
+    success(&text);
+    assert!(String::from_utf8_lossy(&text.stdout).contains("Shared analysis"));
+}
+
+#[test]
+fn analysis_modes_have_valid_normalised_rectangles_and_show_zero_weight_entries() {
+    let fixture = Fixture::new();
+    fs::write(fixture.root.path().join("empty"), b"").unwrap();
+    success(&fixture.scan("json", "de"));
+    for mode in ["storage", "duplicates", "files"] {
+        let output = fixture
+            .command()
+            .args(["report", "--analysis", "--format", "json", "--directory"])
+            .arg(fixture.root.path())
+            .args(["--mode", mode, "--width", "80", "--height", "24"])
+            .output()
+            .unwrap();
+        success(&output);
+        let view = json(&output);
+        assert_eq!(view["mode"], mode);
+        let expected = if mode == "files" { 3 } else { 8 };
+        assert_eq!(view["layout"]["total_weight"], expected);
+        if mode == "files" {
+            assert!(
+                view["layout"]["zero_weight_ids"]
+                    .as_array()
+                    .unwrap()
+                    .is_empty()
+            );
+        } else {
+            assert_eq!(
+                view["layout"]["zero_weight_ids"].as_array().unwrap().len(),
+                1
+            );
+        }
+        let area: f64 = view["layout"]["rectangles"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|r| r["width"].as_f64().unwrap() * r["height"].as_f64().unwrap())
+            .sum();
+        assert!((area - 1.0).abs() < 1e-10);
+    }
+}
+
+#[test]
+fn invalid_analysis_parameters_return_usage_code_without_changing_database() {
+    let fixture = Fixture::new();
+    success(&fixture.scan("json", "de"));
+    let before = fs::read(fixture.db()).unwrap();
+    for args in [
+        vec!["report", "--search", "a"],
+        vec!["report", "--analysis", "--width", "0"],
+        vec!["report", "--analysis", "--height", "NaN"],
+        vec!["report", "--analysis", "--min-area", "2"],
+        vec!["report", "--analysis", "--reveal-file", "999999"],
+        vec!["report", "--analysis", "--directory", "/not/in/saved/scan"],
+        vec!["report", "--analysis", "--extension", "bad/ext"],
+    ] {
+        let output = fixture.command().args(args).output().unwrap();
+        assert_eq!(output.status.code(), Some(2));
+        assert!(output.stdout.is_empty());
+    }
+    assert_eq!(fs::read(fixture.db()).unwrap(), before);
+}
+
+#[test]
+fn saved_analysis_works_even_after_source_fixtures_are_removed() {
+    let fixture = Fixture::new();
+    success(&fixture.scan("json", "de"));
+    fs::remove_file(fixture.root.path().join("a")).unwrap();
+    fs::remove_file(fixture.root.path().join("b")).unwrap();
+    let output = fixture
+        .command()
+        .args(["report", "--analysis", "--format", "json"])
+        .output()
+        .unwrap();
+    success(&output);
+    assert_eq!(json(&output)["duplicate_summary"]["group_count"], 1);
+}
+
+#[test]
+fn partial_scan_analysis_preserves_source_errors_and_exit_code() {
+    let fixture = Fixture::new();
+    let scan = fixture
+        .command()
+        .arg("scan")
+        .arg(fixture.root.path())
+        .arg(fixture.root.path().join("missing"))
+        .output()
+        .unwrap();
+    assert_eq!(scan.status.code(), Some(1));
+    let output = fixture
+        .command()
+        .args(["report", "--analysis", "--format", "json"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    let view = json(&output);
+    assert_eq!(view["scan_status"], "partial");
+    assert_eq!(view["scan_errors"].as_array().unwrap().len(), 1);
+    assert!(
+        !view["duplicate_summary"]["savings_complete"]
+            .as_bool()
+            .unwrap()
+    );
+    let output = fixture
+        .command()
+        .args(["report", "--analysis"])
+        .output()
+        .unwrap();
+    assert_eq!(output.status.code(), Some(1));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Teilergebnis"));
+    assert!(String::from_utf8_lossy(&output.stdout).contains("Hinweis:"));
+}
