@@ -1,5 +1,5 @@
 [workspace]
-members = ["crates/dh-core", "crates/dh-data", "apps/terminal"]
+members = ["crates/dh-core", "crates/dh-data", "crates/dh-app", "crates/dh-treemap", "apps/terminal"]
 resolver = "3"
 
 [workspace.package]

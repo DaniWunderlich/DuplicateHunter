@@ -8,6 +8,7 @@ publish.workspace = true
 [dependencies]
 dh-core = { path = "../../crates/dh-core" }
 dh-data = { path = "../../crates/dh-data" }
+dh-app = { path = "../../crates/dh-app" }
 clap.workspace = true
 ctrlc.workspace = true
 serde_json.workspace = true

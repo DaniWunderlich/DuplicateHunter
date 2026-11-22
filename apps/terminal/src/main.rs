@@ -1,3 +1,4 @@
+mod analysis;
 mod ui;
 
 use clap::{Arg, ArgAction, Command, error::ErrorKind};
@@ -144,6 +145,7 @@ fn command(language: Language) -> Command {
                     "Gespeicherten Scan erneut anzeigen",
                     "Display a saved scan",
                 ))
+                .args(analysis::arguments(language))
                 .arg(Arg::new("id").long("id").help(text(
                     language,
                     "Scan-ID; ohne Angabe der zuletzt gespeicherte Scan",
@@ -255,7 +257,30 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
             );
             return Ok(3);
         };
-        ui::write_result(&result, language, json)?;
+        if options.get_flag("analysis") {
+            match analysis::build(&result, options) {
+                Ok(view) => ui::write_analysis(&view, language, json)?,
+                Err(
+                    error @ (dh_app::AnalysisError::InvalidScan(_)
+                    | dh_app::AnalysisError::InvalidPath),
+                ) => {
+                    return Err(format!("{}: {error}", text(language, "Gespeicherte Scandaten sind für diese Analyse ungültig oder inkompatibel", "Saved scan data is invalid or incompatible for this analysis")).into());
+                }
+                Err(_) => {
+                    eprintln!(
+                        "{}",
+                        text(
+                            language,
+                            "Ungültige Analyseoptionen oder unbekanntes Verzeichnis/Datei-ID. Hilfe: dphunt report --help",
+                            "Invalid analysis options or unknown directory/file ID. Help: dphunt report --help"
+                        )
+                    );
+                    return Ok(2);
+                }
+            }
+        } else {
+            ui::write_result(&result, language, json)?;
+        }
         return Ok(status_code(result.status));
     }
     let roots: Vec<PathBuf> = options

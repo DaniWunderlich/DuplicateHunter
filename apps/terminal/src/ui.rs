@@ -226,3 +226,120 @@ fn write_text(out: &mut impl Write, result: &ScanResult, language: Language) -> 
     }
     Ok(())
 }
+
+pub fn write_analysis(
+    view: &dh_app::AnalysisView,
+    language: Language,
+    json: bool,
+) -> io::Result<()> {
+    let mut out = io::stdout().lock();
+    let output = if json {
+        serde_json::to_writer_pretty(&mut out, view)
+            .map_err(io::Error::other)
+            .and_then(|_| writeln!(out))
+    } else {
+        (|| {
+            writeln!(
+                out,
+                "Duplicate Hunter — {}",
+                text(language, "Gemeinsame Analyse", "Shared analysis")
+            )?;
+            writeln!(out, "Scan: {}", safe(&view.scan_id))?;
+            let status = match view.scan_status {
+                ScanStatus::Complete => text(language, "Vollständig", "Complete"),
+                ScanStatus::Partial => text(language, "Teilergebnis", "Partial result"),
+                ScanStatus::Cancelled => text(language, "Abgebrochen", "Cancelled"),
+            };
+            writeln!(out, "Status: {status}")?;
+            let crumbs: Vec<_> = view
+                .breadcrumbs
+                .iter()
+                .map(|c| {
+                    if c.is_other {
+                        text(language, "Weitere", "Other").into()
+                    } else {
+                        safe(&c.label)
+                    }
+                })
+                .collect();
+            writeln!(
+                out,
+                "{}: {}",
+                text(language, "Verzeichnis", "Directory"),
+                crumbs.join(" / ")
+            )?;
+            writeln!(
+                out,
+                "{}: {} {}; {} B",
+                text(language, "Aktueller Bereich", "Current scope"),
+                view.scope.file_count,
+                text(language, "Dateien", "files"),
+                view.scope.total_size
+            )?;
+            writeln!(
+                out,
+                "{}: {}; {}: {}",
+                text(language, "Duplikatgruppen", "Duplicate groups"),
+                view.duplicate_summary.group_count,
+                text(language, "Passende Fundorte", "Matching locations"),
+                view.duplicate_summary.matching_location_count
+            )?;
+            writeln!(
+                out,
+                "{}: {} B",
+                text(
+                    language,
+                    "Bekanntes theoretisches Einsparpotenzial (ganze Gruppen)",
+                    "Known theoretical savings (whole groups)"
+                ),
+                view.duplicate_summary.known_potential_savings
+            )?;
+            writeln!(
+                out,
+                "Treemap: {} {}; {} {}",
+                view.layout.rectangles.len(),
+                text(language, "Flächen", "rectangles"),
+                view.layout.zero_weight_ids.len(),
+                text(
+                    language,
+                    "Einträge ohne Flächengewicht",
+                    "entries without area weight"
+                )
+            )?;
+            for group in &view.duplicate_groups {
+                writeln!(
+                    out,
+                    "\n{} {}: {} — {} B",
+                    text(language, "Gruppe", "Group"),
+                    group.group.id,
+                    safe(&group.representative_name),
+                    group.group.size
+                )?;
+                for location in &group.locations {
+                    let marker = if location.matches_filter { "*" } else { " " };
+                    let path = location
+                        .file
+                        .path
+                        .to_path_buf()
+                        .map(|p| format!("{p:?}"))
+                        .unwrap_or_else(|_| safe(&location.file.path.display));
+                    writeln!(out, "  {marker} {path}")?;
+                }
+            }
+            for issue in &view.scan_errors {
+                writeln!(
+                    out,
+                    "{}: {} — {}",
+                    text(language, "Hinweis", "Notice"),
+                    safe(&issue.path.display),
+                    issue_label(language, issue.kind)
+                )?;
+            }
+            Ok(())
+        })()
+    };
+    match output {
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => Ok(()),
+        output => output,
+    }
+}
