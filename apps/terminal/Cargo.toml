@@ -6,6 +6,7 @@ rust-version.workspace = true
 publish.workspace = true
 
 [dependencies]
+dh-runtime = { path = "../../crates/dh-runtime" }
 dh-core = { path = "../../crates/dh-core" }
 dh-data = { path = "../../crates/dh-data" }
 dh-app = { path = "../../crates/dh-app" }

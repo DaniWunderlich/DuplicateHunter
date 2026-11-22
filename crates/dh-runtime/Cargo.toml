@@ -1,0 +1,15 @@
+[package]
+name = "dh-runtime"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[dependencies]
+dh-core = { path = "../dh-core" }
+dh-data = { path = "../dh-data" }
+dh-app = { path = "../dh-app" }
+serde.workspace = true
+
+[lints]
+workspace = true

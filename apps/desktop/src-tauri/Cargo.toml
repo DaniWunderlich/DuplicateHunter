@@ -1,0 +1,33 @@
+[package]
+name = "duplicate-hunter-desktop"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+tauri-build = { version = "=2.7.6", features = [] }
+
+[dependencies]
+tauri = { version = "=2.12.7", features = [] }
+dh-app = { path = "../../../crates/dh-app" }
+dh-core = { path = "../../../crates/dh-core" }
+dh-runtime = { path = "../../../crates/dh-runtime" }
+serde.workspace = true
+serde_json.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
+
+[features]
+default = ["custom-protocol"]
+custom-protocol = ["tauri/custom-protocol"]
+test-harness = []
+
+[[bin]]
+name = "desktop-test-harness"
+path = "src/bin/test-harness.rs"
+required-features = ["test-harness"]
+
+[lints]
+workspace = true

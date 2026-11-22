@@ -1,56 +1,7 @@
 use dh_core::{IssueKind, ScanPhase, ScanResult, ScanStatus};
-use std::{
-    ffi::OsString,
-    io::{self, Write},
-};
+use std::io::{self, Write};
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub enum Language {
-    De,
-    En,
-}
-
-impl Language {
-    pub fn from_args(args: &[OsString]) -> Self {
-        let mut language = Self::De;
-        let mut args = args.iter().skip(1);
-        while let Some(arg) = args.next() {
-            if arg == "--" {
-                break;
-            }
-            if arg == "--language" {
-                if let Some(value) = args.next() {
-                    language = if value == "en" { Self::En } else { Self::De };
-                }
-            } else if arg == "--language=en" {
-                language = Self::En;
-            } else if arg == "--language=de" {
-                language = Self::De;
-            }
-        }
-        language
-    }
-}
-
-pub fn text(language: Language, de: &'static str, en: &'static str) -> &'static str {
-    match language {
-        Language::De => de,
-        Language::En => en,
-    }
-}
-
-pub fn safe(value: &str) -> String {
-    value
-        .chars()
-        .flat_map(|c| {
-            if c.is_control() {
-                c.escape_default().collect::<Vec<_>>()
-            } else {
-                vec![c]
-            }
-        })
-        .collect()
-}
+pub use dh_runtime::locale::{Language, safe, text};
 
 pub fn phase(language: Language, phase: ScanPhase) -> &'static str {
     match phase {

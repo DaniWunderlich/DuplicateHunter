@@ -165,7 +165,8 @@ pub struct ScanResult {
     pub stats: ScanStats,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum ScanPhase {
     Discovering,
     PartialHash,
@@ -173,7 +174,8 @@ pub enum ScanPhase {
     Finalizing,
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
 pub enum EventKind {
     PhaseStarted,
     FileDiscovered,
@@ -182,7 +184,7 @@ pub enum EventKind {
     HashFinished,
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, Serialize)]
 pub struct ScanEvent {
     pub kind: EventKind,
     pub phase: ScanPhase,
