@@ -1,0 +1,36 @@
+FROM node:26.13.0-bookworm-slim@sha256:add5c17c14752c54d2f3d519ec46a3815684d41c33f198bcb09fb998f7dcbf68 AS node
+FROM rust:1.100.0-slim-bookworm@sha256:7c7d4eb4d05b7781187a327809466cfddf29753f6defdc3d19a0e291951b7a37
+
+# Download/install tools only at image build time. Test runs have no network.
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    build-essential pkg-config ca-certificates curl file git sqlite3 \
+    libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
+    libayatana-appindicator3-dev librsvg2-dev \
+    xvfb xauth webkit2gtk-driver \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=node /usr/local/lib/node_modules /usr/local/lib/node_modules
+RUN ln -s ../lib/node_modules/npm/bin/npm-cli.js /usr/local/bin/npm \
+    && ln -s ../lib/node_modules/npm/bin/npx-cli.js /usr/local/bin/npx
+
+COPY rust-toolchain.toml /opt/sandbox/rust-toolchain.toml
+RUN rustup component add rustfmt clippy rust-analyzer --toolchain 1.100.0 \
+    && useradd --uid 10001 --create-home sandbox
+
+# Entirely synthetic data, created inside the image, never copied from the host.
+RUN mkdir -p /opt/fixtures/nested \
+    && printf 'duplicate hunter sample\n' > /opt/fixtures/original.txt \
+    && cp /opt/fixtures/original.txt /opt/fixtures/nested/renamed.txt \
+    && printf 'different hunter sample\n' > /opt/fixtures/different.txt \
+    && touch /opt/fixtures/empty-a /opt/fixtures/empty-b \
+    && ln /opt/fixtures/original.txt /opt/fixtures/hardlink.txt \
+    && ln -s original.txt /opt/fixtures/symlink.txt \
+    && printf 'unreadable fixture\n' > /opt/fixtures/unreadable.txt \
+    && chmod 000 /opt/fixtures/unreadable.txt \
+    && find /opt/fixtures -type d -exec chmod 555 {} +
+
+COPY docker/check.sh /opt/sandbox/check.sh
+USER 10001:10001
+WORKDIR /workspace
+CMD ["bash", "/opt/sandbox/check.sh"]

@@ -1,0 +1,16 @@
+/.tmp/
+/target/
+**/node_modules/
+**/dist/
+**/build/
+/.env
+/.env.*
+!/.env.example
+/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+/test-results/
+/playwright-report/

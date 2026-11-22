@@ -1,0 +1,5 @@
+# Explicit allowlist: never send host data, credentials or Git history to Docker.
+**
+!docker/
+!docker/**
+!rust-toolchain.toml

@@ -1,0 +1,32 @@
+name: duplicate-hunter-sandbox
+
+services:
+  dev:
+    image: duplicate-hunter-dev:local
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    user: "10001:10001"
+    read_only: true
+    network_mode: none
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    init: true
+    cpus: 4
+    mem_limit: 4g
+    pids_limit: 256
+    shm_size: 256m
+    tmpfs:
+      - /workspace:rw,exec,nosuid,nodev,size=2147483648,uid=10001,gid=10001,mode=0700
+      - /tmp:rw,exec,nosuid,nodev,size=536870912,mode=1777
+    environment:
+      HOME: /tmp/home
+      XDG_DATA_HOME: /workspace/state
+      XDG_CACHE_HOME: /workspace/cache
+      XDG_CONFIG_HOME: /workspace/config
+      CARGO_TARGET_DIR: /workspace/target
+      CARGO_NET_OFFLINE: "true"
+      npm_config_cache: /workspace/npm-cache
+      npm_config_offline: "true"
+    working_dir: /workspace
+    command: ["bash", "/opt/sandbox/check.sh"]
