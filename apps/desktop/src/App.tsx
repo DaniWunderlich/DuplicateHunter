@@ -23,7 +23,8 @@ export default function App() {
   const [status, setStatus] = useState<Status>({busy: false, revision: '0', has_scan: false, error: null, progress: null});
   const [view, setView] = useState<Analysis>();
   const [error, setError] = useState('');
-  const [roots, setRoots] = useState('/opt/fixtures');
+  const [roots, setRoots] = useState('');
+  const [defaultRoots, setDefaultRoots] = useState('');
   const [mode, setMode] = useState<Mode>('storage');
   const [options, setOptions] = useState<Options>({mode: 'storage', layout: {width: 900, height: 480, min_area: 0.0002}});
   const [draft, setDraft] = useState<Query>(emptyQuery);
@@ -35,6 +36,7 @@ export default function App() {
   const revision = useRef('');
   const pageRef = useRef(page);
   const treemap = useRef<HTMLDivElement>(null);
+  const hasView = !!view;
   optionsRef.current = options;
   pageRef.current = page;
   const t = messages(prefs.language);
@@ -59,6 +61,10 @@ export default function App() {
     let unsubscribe: (() => void) | undefined;
     connect().then(async connected => {
       if (!active) return;
+      const environment = await connected.invoke<{default_roots: string[]}>('desktop_environment');
+      if (!active) return;
+      setRoots(environment.default_roots.join('\n'));
+      setDefaultRoots(environment.default_roots.join('\n'));
       const receive = (next: Status) => {
         if (!active) return;
         setStatus(next);
@@ -83,7 +89,7 @@ export default function App() {
   }, [serial]);
 
   const queryKey = view ? JSON.stringify(view.query) : '';
-  useEffect(() => { if (view) setDraft(view.query); }, [queryKey]); // Backend is authoritative; resize must not discard drafts.
+  useEffect(() => { setDraft(queryKey ? JSON.parse(queryKey) as Query : emptyQuery); }, [queryKey]); // Resize must not discard drafts.
 
   useEffect(() => {
     const element = treemap.current;
@@ -95,15 +101,15 @@ export default function App() {
     });
     observer.observe(element);
     return () => observer.disconnect();
-  }, [page, !!view]);
+  }, [page, hasView]);
 
   useEffect(() => {
-    if (!bridge || !view) return;
+    if (!bridge || !hasView) return;
     const timer = window.setTimeout(() => { void serial(async () => {
       setView(await bridge.invoke<Analysis>('analysis_view', {options}));
     }); }, 100);
     return () => window.clearTimeout(timer);
-  }, [options, bridge, !!view, serial]);
+  }, [options, bridge, hasView, serial]);
 
   const change = (change: Record<string, unknown>) => {
     if (!bridge) return;
@@ -171,7 +177,7 @@ export default function App() {
       {(error || status.error) && <div className="error-banner" role="alert"><strong>{t.operationError}</strong><span>{error || status.error}</span><button aria-label={t.close} onClick={() => {setError(''); setStatus({...status, error: null});}}>×</button></div>}
       {busy && <section className="progress-panel" aria-live="polite"><div><span className="spinner"/><strong>{label(progress?.event?.phase ?? progress?.stage ?? 'scanning')}</strong><span>{progress?.event?.files_seen ?? '0'} {t.filesLabel} · {format(progress?.event?.bytes_read ?? '0')} {t.read}</span></div><button onClick={cancel} disabled={cancelled}>{cancelled ? t.cancelling : t.cancel}</button></section>}
 
-      {page === 'scan' && <section className="scan-page"><div className="page-heading"><span className="eyebrow">01 / {t.scan.toLocaleUpperCase(prefs.language)}</span><h1>{t.scanTitle}</h1><p>{t.scanIntro}</p></div><div className="scan-columns"><section className="panel scan-form"><div className="panel-heading"><h2>{t.roots}</h2><button className="text-button" disabled={busy} onClick={() => setRoots('/opt/fixtures')}>{t.demo} ↗</button></div><label className="sr-only" htmlFor="roots">{t.roots}</label><textarea id="roots" value={roots} onChange={e => setRoots(e.target.value)} spellCheck={false} rows={6} disabled={busy}/><p className="muted small">{t.rootsHint}</p><div className="button-row"><button className="primary" disabled={!bridge || busy} onClick={start}>{t.start} <span>↗</span></button><button disabled={!bridge || busy} onClick={load}>{t.load}</button></div></section><aside className="scan-note"><span className="note-icon">◇</span><h2>{t.safeTitle}</h2><p>{t.safeBody}</p><div className="note-divider"/><p className="small">{t.recent}</p></aside></div></section>}
+      {page === 'scan' && <section className="scan-page"><div className="page-heading"><span className="eyebrow">01 / {t.scan.toLocaleUpperCase(prefs.language)}</span><h1>{t.scanTitle}</h1><p>{t.scanIntro}</p></div><div className="scan-columns"><section className="panel scan-form"><div className="panel-heading"><h2>{t.roots}</h2><button className="text-button" disabled={busy || !bridge} onClick={() => setRoots(defaultRoots)}>{t.demo} ↗</button></div><label className="sr-only" htmlFor="roots">{t.roots}</label><textarea id="roots" value={roots} onChange={e => setRoots(e.target.value)} spellCheck={false} rows={6} disabled={busy || !bridge}/><p className="muted small">{t.rootsHint}</p><div className="button-row"><button className="primary" disabled={!bridge || busy} onClick={start}>{t.start} <span>↗</span></button><button disabled={!bridge || busy} onClick={load}>{t.load}</button></div></section><aside className="scan-note"><span className="note-icon">◇</span><h2>{t.safeTitle}</h2><p>{t.safeBody}</p><div className="note-divider"/><p className="small">{t.recent}</p></aside></div></section>}
 
       {(page === 'treemap' || page === 'duplicates') && !view && <section className="empty-state"><span>▦</span><h1>{t.noScan}</h1><p>{t.noScanHint}</p><button className="primary" onClick={() => setPage('scan')}>{t.scan}</button></section>}
 
