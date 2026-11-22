@@ -53,5 +53,6 @@ RUN cargo fetch --locked \
     && cp /opt/build/debug/dphunt /usr/local/bin/dphunt
 COPY docker/run-tests.sh /opt/sandbox/run-tests.sh
 COPY docker/demo.sh /opt/sandbox/demo.sh
+COPY docker/analysis-demo.sh /opt/sandbox/analysis-demo.sh
 USER 10001:10001
 WORKDIR /workspace
