@@ -1,8 +1,12 @@
-param([switch]$SkipBuild, [switch]$ExportScreenshots, [switch]$ExportEvidence)
+param([switch]$SkipBuild, [switch]$ExportScreenshots, [switch]$ExportEvidence, [switch]$NativePreview)
 $ErrorActionPreference = 'Stop'
 $projectRoot = Split-Path -Parent $PSScriptRoot
 $containerName = 'duplicate-hunter-desktop-check-' + [guid]::NewGuid().ToString('N')
 $composeArgs = @('compose', '-f', (Join-Path $projectRoot 'compose.yaml'), '-f', (Join-Path $projectRoot 'compose.desktop.yaml'))
+if ($NativePreview) {
+    if ($ExportEvidence) { throw 'The native preview is a separate product-flow check; use the standard desktop suite for platform evidence.' }
+    $composeArgs += @('-f', (Join-Path $projectRoot 'compose.native.yaml'))
+}
 if (-not $SkipBuild) {
     & docker @composeArgs build dev
     if ($LASTEXITCODE -ne 0) { throw 'Desktop image build failed.' }
@@ -10,7 +14,8 @@ if (-not $SkipBuild) {
 try {
     & docker @composeArgs run -d --no-deps --name $containerName dev sleep infinity
     if ($LASTEXITCODE -ne 0) { throw 'Cannot start desktop test container.' }
-    & docker exec $containerName bash /opt/sandbox/desktop-tests.sh
+    $testScript = if ($NativePreview) { '/opt/sandbox/native-tests.sh' } else { '/opt/sandbox/desktop-tests.sh' }
+    & docker exec $containerName bash $testScript
     $testExit = $LASTEXITCODE
     $raw = & docker inspect $containerName
     if ($LASTEXITCODE -ne 0) { throw 'Cannot inspect desktop isolation.' }
@@ -29,7 +34,7 @@ try {
         [IO.File]::WriteAllBytes((Join-Path $evidencePath 'linux.json'), [Convert]::FromBase64String(($evidence -join '')))
     }
     if ($ExportScreenshots) {
-        $outputPath = Join-Path $projectRoot '.tmp/desktop-screenshots'
+        $outputPath = Join-Path $projectRoot $(if ($NativePreview) { '.tmp/native-screenshots' } else { '.tmp/desktop-screenshots' })
         New-Item -ItemType Directory -Force -Path $outputPath | Out-Null
         # Docker's archive API does not reliably expose tmpfs contents. Read only
         # our generated PNGs from the running container, without mounting a host path.
@@ -43,8 +48,11 @@ try {
         }
     }
     if ($testExit -ne 0) {
-        $driverLog = & docker exec $containerName cat /workspace/tauri-driver.log 2>$null
-        if ($LASTEXITCODE -eq 0) { Set-Content -Path (Join-Path $projectRoot '.tmp/tauri-driver.log') -Value $driverLog -Encoding utf8 }
+        & docker exec $containerName test -f /workspace/tauri-driver.log
+        if ($LASTEXITCODE -eq 0) {
+            $driverLog = & docker exec $containerName cat /workspace/tauri-driver.log
+            if ($LASTEXITCODE -eq 0) { Set-Content -Path (Join-Path $projectRoot '.tmp/tauri-driver.log') -Value $driverLog -Encoding utf8 }
+        }
         throw 'Desktop tests failed.'
     }
 }

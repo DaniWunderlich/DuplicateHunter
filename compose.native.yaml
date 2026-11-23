@@ -1,0 +1,5 @@
+services:
+  dev:
+    image: duplicate-hunter-native-preview:local
+    build:
+      target: native-preview
