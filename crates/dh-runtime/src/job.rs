@@ -174,6 +174,7 @@ fn execute(
                     roots: config.roots,
                     workers: config.workers,
                     max_open_files: config.max_open_files,
+                    excluded_paths: sandbox::scan_exclusions()?,
                 },
                 token,
             )?;

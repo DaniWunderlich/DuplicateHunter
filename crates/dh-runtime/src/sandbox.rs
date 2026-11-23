@@ -7,6 +7,10 @@ use std::{
 pub type PolicyResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 pub fn ensure(language: Language) -> PolicyResult<()> {
+    if crate::native::enabled() {
+        crate::native::data_directory()?;
+        return Ok(());
+    }
     #[cfg(all(windows, feature = "hosted-windows-tests"))]
     {
         hosted_windows::ensure(language)
@@ -44,6 +48,10 @@ pub fn fixture_roots() -> Vec<PathBuf> {
     }
 }
 pub fn state_base() -> PathBuf {
+    if crate::native::enabled() {
+        // Entry points call ensure first; database_path independently fails closed.
+        return crate::native::data_directory().unwrap_or_default();
+    }
     #[cfg(all(windows, feature = "hosted-windows-tests"))]
     {
         hosted_windows::root()
@@ -56,8 +64,38 @@ pub fn state_base() -> PathBuf {
     }
 }
 pub fn allowed_root(path: &Path) -> io::Result<bool> {
+    if crate::native::enabled() {
+        let canonical = path_without_links(path)?;
+        let state = crate::native::data_directory()?;
+        let state = if state.exists() {
+            path_without_links(&state)?
+        } else {
+            normalise_absolute(&state)?
+        };
+        return Ok(canonical.is_dir() && !canonical.starts_with(state));
+    }
     let normal = normalise_absolute(path)?;
     Ok(fixture_roots().iter().any(|base| normal.starts_with(base)))
+}
+
+pub fn default_roots() -> Vec<PathBuf> {
+    if crate::native::enabled() {
+        Vec::new()
+    } else {
+        vec![fixture_roots()[0].clone()]
+    }
+}
+
+pub fn default_database() -> PathBuf {
+    state_base().join("scans.sqlite")
+}
+
+pub fn scan_exclusions() -> io::Result<Vec<PathBuf>> {
+    if crate::native::enabled() {
+        Ok(vec![path_without_links(&crate::native::data_directory()?)?])
+    } else {
+        Ok(Vec::new())
+    }
 }
 pub fn validate_roots(roots: &[PathBuf], language: Language) -> PolicyResult<()> {
     if roots.is_empty() {
@@ -74,8 +112,8 @@ pub fn validate_roots(roots: &[PathBuf], language: Language) -> PolicyResult<()>
                 "{}: {}",
                 text(
                     language,
-                    "Scanquelle außerhalb der erlaubten Container-Testverzeichnisse",
-                    "Scan root outside permitted container fixture directories"
+                    if crate::native::enabled() { "Scanquelle ist kein zulässiges Verzeichnis oder gehört zu den Anwendungsdaten" } else { "Scanquelle außerhalb der erlaubten Container-Testverzeichnisse" },
+                    if crate::native::enabled() { "Scan root is not a permitted directory or belongs to application data" } else { "Scan root outside permitted container fixture directories" }
                 ),
                 ui::safe(&root.to_string_lossy())
             )
@@ -121,18 +159,35 @@ fn normalise_absolute(path: &Path) -> io::Result<PathBuf> {
 }
 
 pub fn database_path(path: &Path, create: bool, language: Language) -> PolicyResult<PathBuf> {
+    if crate::native::enabled() {
+        crate::native::data_directory()?;
+    }
     let normal = normalise_absolute(path)?;
     let base_path = state_base();
     let base = base_path.as_path();
     let denied = text(
         language,
-        "Die Datenbank muss im isolierten Zustandsverzeichnis außerhalb der Scanquellen liegen; Links sind unzulässig.",
-        "The database must be in the isolated state directory outside scan sources; links are forbidden.",
+        if crate::native::enabled() {
+            "Die Datenbank muss im lokalen Anwendungsdatenverzeichnis liegen; Links sind unzulässig."
+        } else {
+            "Die Datenbank muss im isolierten Zustandsverzeichnis außerhalb der Scanquellen liegen; Links sind unzulässig."
+        },
+        if crate::native::enabled() {
+            "The database must be in the local application data directory; links are forbidden."
+        } else {
+            "The database must be in the isolated state directory outside scan sources; links are forbidden."
+        },
     );
     if !normal.starts_with(base) || normal == base {
         return Err(denied.into());
     }
     if create {
+        // Check existing ancestors before create_dir_all can follow a link.
+        let mut ancestor = base;
+        while !ancestor.exists() {
+            ancestor = ancestor.parent().ok_or(denied)?;
+        }
+        path_without_links(ancestor).map_err(|_| denied)?;
         fs::create_dir_all(base)?;
     }
     let canonical_base = if base.exists() {

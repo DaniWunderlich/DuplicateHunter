@@ -46,8 +46,16 @@ fn command(language: Language) -> Command {
         )
         .about(text(
             language,
-            "Duplicate Hunter – ausschließlich lesende Dateianalyse (Docker-Sandbox)",
-            "Duplicate Hunter – read-only file analysis (Docker sandbox)",
+            if dh_runtime::native::enabled() {
+                "Duplicate Hunter – ausschließlich lesende Dateianalyse"
+            } else {
+                "Duplicate Hunter – ausschließlich lesende Dateianalyse (Docker-Sandbox)"
+            },
+            if dh_runtime::native::enabled() {
+                "Duplicate Hunter – read-only file analysis"
+            } else {
+                "Duplicate Hunter – read-only file analysis (Docker sandbox)"
+            },
         ))
         .subcommand_required(true)
         .subcommand(
@@ -130,8 +138,8 @@ fn command(language: Language) -> Command {
                 .value_parser(clap::value_parser!(PathBuf))
                 .help(text(
                     language,
-                    "Eigene SQLite-Datei im isolierten Zustandsverzeichnis",
-                    "Own SQLite file in the isolated state directory",
+                    "SQLite-Datei im Anwendungsdatenverzeichnis",
+                    "SQLite file in the application data directory",
                 )),
         )
         .arg(
@@ -162,8 +170,16 @@ fn command(language: Language) -> Command {
             base("scan")
                 .about(text(
                     language,
-                    "Testverzeichnisse scannen und Ergebnis speichern",
-                    "Scan fixture directories and save the result",
+                    if dh_runtime::native::enabled() {
+                        "Verzeichnisse scannen und Ergebnis speichern"
+                    } else {
+                        "Testverzeichnisse scannen und Ergebnis speichern"
+                    },
+                    if dh_runtime::native::enabled() {
+                        "Scan directories and save the result"
+                    } else {
+                        "Scan fixture directories and save the result"
+                    },
                 ))
                 .arg(
                     Arg::new("roots")
@@ -173,8 +189,16 @@ fn command(language: Language) -> Command {
                         .value_parser(clap::value_parser!(PathBuf))
                         .help(text(
                             language,
-                            "Verzeichnisse unter /opt/fixtures oder /workspace/fixtures",
-                            "Directories under /opt/fixtures or /workspace/fixtures",
+                            if dh_runtime::native::enabled() {
+                                "Scanverzeichnisse; eigene Anwendungsdaten werden ausgelassen"
+                            } else {
+                                "Verzeichnisse unter /opt/fixtures oder /workspace/fixtures"
+                            },
+                            if dh_runtime::native::enabled() {
+                                "Scan directories; application data is omitted"
+                            } else {
+                                "Directories under /opt/fixtures or /workspace/fixtures"
+                            },
                         )),
                 )
                 .arg(
@@ -264,7 +288,7 @@ type AppResult<T> = Result<T, Box<dyn std::error::Error + Send + Sync>>;
 
 fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
     sandbox::ensure(language)?;
-    let default_database = sandbox::state_base().join("scans.sqlite");
+    let default_database = sandbox::default_database();
     let database = matches
         .get_one::<PathBuf>("database")
         .unwrap_or(&default_database);
@@ -297,7 +321,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         return tui::run(
             tui::TuiConfig {
                 roots: if roots.is_empty() {
-                    vec![sandbox::fixture_roots()[0].clone()]
+                    sandbox::default_roots()
                 } else {
                     roots
                 },
@@ -380,19 +404,9 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         .expect("required roots")
         .cloned()
         .collect();
-    for root in &roots {
-        if !sandbox::allowed_root(root)? {
-            eprintln!(
-                "{}: {}",
-                text(
-                    language,
-                    "Scanquelle außerhalb der erlaubten Container-Testverzeichnisse",
-                    "Scan root outside permitted container fixture directories"
-                ),
-                ui::safe(&root.to_string_lossy())
-            );
-            return Ok(2);
-        }
+    if let Err(error) = sandbox::validate_roots(&roots, language) {
+        eprintln!("{error}");
+        return Ok(2);
     }
     // Validate the state destination before scanning or creating application files.
     let database = sandbox::database_path(database, true, language)?;
@@ -422,6 +436,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
     let result = match scan(
         &ScanOptions {
             roots,
+            excluded_paths: sandbox::scan_exclusions()?,
             workers: usize::from(*options.get_one::<u16>("workers").expect("default workers")),
             max_open_files: usize::from(
                 *options

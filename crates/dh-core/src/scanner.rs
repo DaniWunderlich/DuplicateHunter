@@ -22,6 +22,8 @@ pub struct ScanOptions {
     pub roots: Vec<PathBuf>,
     pub workers: usize,
     pub max_open_files: usize,
+    /// Application-owned directories omitted from traversal (not user content).
+    pub excluded_paths: Vec<PathBuf>,
 }
 
 impl ScanOptions {
@@ -30,6 +32,7 @@ impl ScanOptions {
             roots,
             workers: 4,
             max_open_files: 4,
+            excluded_paths: Vec::new(),
         }
     }
 }
@@ -127,6 +130,14 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
         .build()
         .map_err(|e| ScanError::WorkerPool(e.to_string()))?;
     let mut directories = Vec::new();
+    let excluded: Vec<_> = options
+        .excluded_paths
+        .iter()
+        .map(|path| {
+            platform::path_without_links(path)
+                .map_err(|error| ScanError::WorkerPool(format!("invalid exclusion: {error}")))
+        })
+        .collect::<Result<_, _>>()?;
     let mut candidates = Vec::new();
     let mut skipped_symlinks = 0;
     control.emit(EventKind::PhaseStarted, ScanPhase::Discovering, None);
@@ -149,6 +160,12 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
                 }
             };
             let path = entry.path();
+            if excluded.iter().any(|base| path.starts_with(base)) {
+                if entry.file_type().is_dir() {
+                    walker.skip_current_dir();
+                }
+                continue;
+            }
             let metadata = match fs::symlink_metadata(path) {
                 Ok(metadata) => metadata,
                 Err(error) => {
