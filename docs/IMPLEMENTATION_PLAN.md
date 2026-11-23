@@ -9,6 +9,7 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 - V1 verändert keine Scan-Dateien. Datenbank und eigene temporäre Arbeitsdaten sind davon getrennt.
 - Entwicklung und erste Tests ausschließlich in Docker mit künstlichen Daten. Keine persönlichen Verzeichnisse oder Laufwerke mounten, auch nicht schreibgeschützt.
 - Keine Installation von Rust, Node-Abhängigkeiten oder Anwendungsdiensten auf dem Host.
+- Ergänzung am 23. November 2026: reguläre native Vorabversion auf Wunsch des Nutzers vorbereiten; Builds und automatisierte Tests bleiben isoliert. Git-Commits vorerst ausschließlich lokal, kein GitHub-Remote anlegen. WSL ist als Linux-Build-/Nutzungsumgebung möglich und ersetzt keine native Windows-Abnahme.
 - Lizenz bleibt auf Wunsch offen. **Wiedervorlage zum erreichten Engine-/CLI-Slice:** passende [Lizenzoptionen](LICENSING_OPTIONS.md) sind bereitgestellt; eine Auswahl steht weiterhin aus. Keine Lizenz behaupten oder Release veröffentlichen. Dies ist ein Projektmeilenstein, kein zeitgesteuerter Reminder.
 - Computersteuerung ist für diesen Arbeitsschritt nicht erforderlich. Spätere optische Tests erfolgen automatisiert.
 
@@ -91,6 +92,10 @@ Vor V1-Abnahme alle zehn Kriterien aus SPEC Abschnitt 15 nachweisen. Windows-/Li
 Stand am 23. November 2026 auf `feature/platform-validation`: gemeinsame portable Abnahmefälle, exakter Plattformbericht und negativer Berichtvergleich umgesetzt. Linux-Docker-Abnahme mit 117 Rust-, acht Browser-, fünf Terminal-Prozess- und drei Berichtvergleichstests sowie nativer Linux-GUI erfolgreich. Frontend-Linting ergänzt und auf eine unterstützte TypeScript-/ESLint-Kombination festgelegt. Windows-spezifische Quellzweige einschließlich Testquellen erfolgreich mit GNU-Ziel cross-kompiliert und gelintet; Konsolenmodus-Rücksetzung und Windows-Zustandspfad-/Hardlink-Schutz vorbereitet.
 
 Der Workflow für Linux-Docker, eine kurzlebige GitHub-hosted Windows-VM und abschließenden Berichtvergleich ist statisch geprüft. Windows-Tests sind eine explizite, standardmäßig deaktivierte Buildvariante mit run-spezifischem Fixture-/State-Bereich; persönliche Hosts und Self-hosted Runner werden abgewiesen. Der lokale Wrapper-Schutz wurde ohne App-Start nachgewiesen. Es existiert weiterhin kein Remote; Windows Sandbox ist nicht installiert und Hyper-V-Inventarisierung nicht berechtigt. **Native Windows-Ausführung und vollständige V1-Abnahme bleiben offen, bis das isolierte Testziel feststeht.** Konkrete Matrix und Nachweise: [ACCEPTANCE.md](ACCEPTANCE.md).
+
+## Ergänzungsmeilenstein – Native Vorabversion
+
+Ergänzungsmeilenstein am 23. November 2026 auf `feature/native-preview`: reguläre, ausdrücklich gewählte Buildvariante mit nativer Ordnerauswahl, freien Scanverzeichnissen und gemeinsamer dauerhafter SQLite-Datenbank für alle Oberflächen umgesetzt. Eigene Report-/Webview-Daten werden vom Scan ausgeschlossen. Linux-Binaries lassen sich aus einem gestoppten Container exportieren; ein Windows-MSVC-Buildskript prüft vorhandene Werkzeuge ohne automatische Installation. Lokaler Windows-Preflight meldet fehlendes Rustup; Windows-Ausführung bleibt offen. 120 Rust-, acht Browser-, fünf bestehende Terminal-Prozess- und drei Berichtvergleichstests sowie native Linux-GUI erfolgreich; zusätzlich reguläre CLI-/TUI-/GUI-Abläufe mit echten Dialogen und Neustart nachgewiesen. Details und WSL-Voraussetzungen: [Native Vorabversion](NATIVE_PREVIEW.md). Kein Remote, Push, PR, Merge oder Release angelegt.
 
 ## Erforderliche Funktionstests ab Slice 1
 

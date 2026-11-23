@@ -49,11 +49,15 @@ Die Standard-Linux-Grenzen gelten unverändert. Für Windows werden gewöhnliche
 
 ## Lokal mögliche Cross-Prüfung
 
+Die ergänzte [native Vorabversion](NATIVE_PREVIEW.md) ist unter Linux inzwischen ebenfalls als reguläre Anwendung mit dauerhaftem, gemeinsamem Reportpfad und nativer Ordnerauswahl geprüft. Die Windows-Spalte bleibt weiterhin offen; Git-Commits bleiben auf ausdrücklichen Nutzerwunsch vorerst lokal.
+
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-windows-cross.ps1
 ```
 
 Der Docker-Target `windows-cross-check` installiert MinGW und das Rust-Ziel `x86_64-pc-windows-gnu` ausschließlich im Image. Engine, Anwendungslogik, SQLite, Runtime und CLI einschließlich ihrer Windows-Testquellen werden kompiliert und mit Clippy geprüft. Dabei wird kein Windows-Programm ausgeführt. Der native GUI-Build mit MSVC und WebView2 bleibt Aufgabe des Hosted-Windows-Jobs.
+
+Die Cross-Prüfung berücksichtigt jetzt zusätzlich die reguläre CLI-Variante mit `native-app`. Der bislang fehlende Windows-Iconpfad wurde mit einem ICO des bestehenden PNG-Bilds vervollständigt. Ein vorbereiteter lokaler MSVC-Build ersetzt die noch fehlende isolierte Windows-Ausführung nicht.
 
 ## Aktueller Prüfstand
 
@@ -62,3 +66,5 @@ Der Docker-Target `windows-cross-check` installiert MinGW und das Rust-Ziel `x86
 - Workflow mit Actionlint 1.7.12 statisch erfolgreich geprüft. PowerShell-Syntax geprüft; die Windows-CI-Hülle hat diesen persönlichen Host vor Setup oder App-Start abgewiesen.
 - Regulärer Docker-Build mit Frontend-Linting, Typprüfung, Rust-Formatierung und Clippy erfolgreich. Anschließend 117 Rust-Tests (21 Analyse, 20 Engine, 11 SQLite/Abnahme, 12 Layout, 24 CLI, 19 TUI, 10 Desktop), acht Playwright-Tests, fünf echte Terminal-Prozesse, drei negative/positive Berichtvergleichstests und native Linux-Tauri-/WebKit-Integration erfolgreich. Der Linux-Bericht wurde exportiert; Testdateinamen und -inhalte blieben unverändert. Docker-Inspect bestätigt weiterhin keine Host-Mounts, persistenten Volumes, Ports oder Runtime-Netzwerk. Eigene Testcontainer entfernt.
 - Native Windows-Ausführung, MSVC-/WebView2-Abnahme, ConPTY-Lauf und plattformübergreifender Berichtvergleich: **noch ausstehend**. Workflow noch nicht veröffentlicht oder ausgeführt; keine externe CI als erfolgreich ausgewiesen.
+
+Ergänzung vom 23. November 2026 auf `feature/native-preview`: 120 Rust-Tests (21 Analyse, 21 Engine, 11 SQLite/Abnahme, zwei Runtime, 12 Layout, 24 CLI, 19 TUI, zehn Desktop), acht Browser-Tests, fünf Terminal-Prozessprüfungen, drei Berichtvergleichstests und native Linux-GUI erfolgreich. Separat sind reguläre CLI-/TUI-/GUI-Abläufe einschließlich nativer GTK-Ordnerauswahl, Abbrechen der Auswahl, Neustart, gemeinsamem Reportzugriff und unveränderten Quellen bestanden. Die Tests liefen weiterhin ohne Host-Mounts, Runtime-Netzwerk oder Ports. Aktuelle Quellen und geprüfte Build-Eingaben wurden per SHA256 abgeglichen; vorhandene Container-Buildartefakte wurden wiederverwendet und geänderte Tests neu kompiliert. Linux-Binaries exportiert und CLI-Hilfe in Ubuntu-WSL ausgeführt. WSL-GUI-Bibliotheken fehlen noch; keine Systeminstallation oder GUI-Ausführung auf dem Host vorgenommen.

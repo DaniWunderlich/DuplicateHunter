@@ -18,7 +18,7 @@ Der Befehl baut das Image, prüft Werkzeuge und Isolation und entfernt seinen Te
 
 Docker legt Images und Build-Cache in seinem eigenen Speicher ab. Die Anwendung erhält keinen Zugriff auf persönliche Host-Dateien.
 
-CLI/TUI einschließlich 107 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
+CLI/TUI einschließlich 110 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 Die GUI läuft dabei auf einer virtuellen Anzeige im Container. Erzeugte Screenshots werden optional nach `.tmp/desktop-screenshots/` kopiert, ohne Host-Mount für die Anwendung. Architektur und Bedienung: [Desktop-GUI](docs/DESKTOP.md).
 
-Aktuell bestanden: 117 Rust-Tests, acht Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
+Aktuell bestanden: 120 Rust-Tests, acht Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
 
 Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
 
@@ -56,7 +56,15 @@ docker compose run --rm --no-deps dev bash /opt/sandbox/tui-demo.sh
 
 Pfeiltasten wählen, Enter öffnet, Tab wechselt Treemap/Duplikatliste, `f` öffnet Filter, F1 die Hilfe und `q` beendet. Mit zusätzlichem `--language en` auf Englisch starten. Alle Tasten und Optionen: [Terminal-TUI](docs/TUI.md).
 
-Die Entwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Es gibt derzeit keine Freigabe für Host-Scans. Native Windows-Tests stehen noch aus.
+Die Standardentwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Native Windows-Tests stehen noch aus.
+
+Eine ausdrücklich gebaute [native Vorabversion](docs/NATIVE_PREVIEW.md) ergänzt frei wählbare Verzeichnisse, native Ordnerauswahl und dauerhaft gespeicherte Reports, die CLI, TUI und GUI gemeinsam nutzen. Linux-Binaries lassen sich ohne Host-Toolchain exportieren:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
+```
+
+Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; eine native Windows-Abnahme bleibt offen. Git-Commits bleiben vorerst lokal.
 
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
 

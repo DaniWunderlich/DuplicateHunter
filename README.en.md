@@ -18,7 +18,7 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
-Check the CLI/TUI, 107 Rust tests, five pseudoterminal checks, formatting and Clippy:
+Check the CLI/TUI, 110 Rust tests, five pseudoterminal checks, formatting and Clippy:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
 
-Currently passing: 117 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
+Currently passing: 120 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
 
 Scan synthetic demo files and load the saved report in English in the same container:
 
@@ -56,7 +56,15 @@ docker compose run --rm --no-deps dev bash /opt/sandbox/tui-demo.sh
 
 Arrow keys select, Enter opens, Tab switches between treemap and duplicate list, `f` opens filters, F1 opens help and `q` quits. Append `--language en` for English. All keys and options: [terminal TUI](docs/TUI.md) (German).
 
-This development version only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Host scans are not authorised at this stage. Native Windows testing is still pending.
+The standard development build only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Native Windows testing is still pending.
+
+An explicitly built [native preview](docs/NATIVE_PREVIEW.md) (German) adds freely chosen directories, a native folder picker and persistent reports shared by the CLI, TUI and GUI. Export Linux binaries without installing a host toolchain:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
+```
+
+Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; native Windows acceptance remains pending. Git commits remain local for now.
 
 [Project documentation and implementation plan](docs/README.md) (German)
 

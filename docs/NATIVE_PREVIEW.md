@@ -1,0 +1,68 @@
+# Native Vorabversion
+
+Die reguläre Anwendung wird ausdrücklich mit dem Cargo-Feature `native-app` gebaut. CLI, TUI und GUI verwenden dieselbe Engine und dieselbe Datenbank. Standardbuilds ohne dieses Feature bleiben auf die Docker-Testumgebung begrenzt. `hosted-windows-tests` ist weiterhin eine gesonderte, eingeschränkte Windows-Testvariante; sie hat auf Windows Vorrang, falls beide Features gewählt werden.
+
+## Daten und Bedienung
+
+- Windows: `%LOCALAPPDATA%\DuplicateHunter\scans.sqlite`.
+- Linux: `$XDG_DATA_HOME/DuplicateHunter/scans.sqlite`, ersatzweise `$HOME/.local/share/DuplicateHunter/scans.sqlite`.
+- Alle drei Oberflächen verwenden diesen Reportpfad. Die GUI lädt den letzten Scan; die CLI kann ältere Ergebnisse mit `report --id <scan-id>` öffnen.
+- In der GUI mehrere **Ordner hinzufügen** oder vollständige Pfade zeilenweise eingeben. Die Ordnerauswahl ergänzt vorhandene Eingaben; Abbrechen lässt sie stehen. Ein Scan startet erst mit **Scan starten**.
+- Anwendungsdaten unter `DuplicateHunter` werden von der Dateierfassung ausgeschlossen, auch wenn ein übergeordnetes Verzeichnis gescannt wird. Dieser Bereich selbst ist keine zulässige Scanwurzel. Die GUI zeigt den Reportpfad an.
+- `--database` bleibt auf diesen Anwendungsdatenbereich beschränkt. Andere vorhandene Dateien werden nicht als Datenbank geöffnet. Symlinks/Reparse-Pfade und Datenbankdateien mit mehreren Hardlinks werden abgewiesen.
+- Scanquellen bleiben ausschließlich lesbar geöffnet. Es gibt keine Bereinigungsfunktion, keinen Hash-Cache und keine Netzwerkdienste.
+
+## Linux aus Docker bauen
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
+```
+
+Das Skript baut im festgelegten Docker-Toolchain-Image und exportiert zwei Linux-Binaries und SHA256-Prüfsummen nach `.tmp/native-preview/linux/`. Es startet keine Anwendung und benötigt keine Rust-/Node-Installation auf dem Host. Die Vorabversion ist ein Debug-Build, kein Installer oder Release.
+
+Mit `-SkipBuild` wird ein bereits mit den aktuellen Quellen gebautes Image ausschließlich exportiert. Ein älteres Image aktualisiert sich dadurch nicht selbst.
+
+In einer passenden Linux-Installation beziehungsweise WSL-Distribution können diese Dateien verwendet werden. WSL baut und startet Linux-Programme; die Dateien sind keine Windows-EXEs. Die GUI braucht eine grafische Sitzung (unter WSL WSLg) und die Tauri-Systembibliotheken, insbesondere WebKitGTK 4.1 und GTK 3. Die Container enthalten diese Bibliotheken bereits. Auf dem Host werden keine Bibliotheken automatisch installiert.
+
+Im Linux-Terminal, aus dem exportierten Verzeichnis:
+
+```bash
+chmod +x dphunt duplicate-hunter-desktop
+./duplicate-hunter-desktop
+./dphunt scan /vollstaendiger/pfad/zum/testbestand
+./dphunt report --format json
+./dphunt tui
+```
+
+Zunächst einen selbst angelegten künstlichen Testbestand verwenden. Auf neue Scans folgen dauerhaft gespeicherte Reports; das Entfernen eines Docker-Testcontainers löscht diese regulären Linux-Anwendungsdaten nicht.
+
+## Windows-Build vorbereiten
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Windows
+```
+
+Dieser Build braucht vorhandene Visual-Studio-C++-Buildwerkzeuge und das Windows SDK, Rust 1.100.0 für `x86_64-pc-windows-msvc` sowie Node 26.13.0. Das Skript prüft die Toolchain, baut Frontend und Rust mit Lockfiles und kopiert die Release-EXEs nach `.tmp/native-preview/windows/`. Es installiert keine Host-Werkzeuge und führt die EXEs nicht aus. Die GUI setzt eine installierte WebView2-Runtime voraus. Ein WSL-Build ersetzt diesen Windows-Build nicht.
+
+Der Windows-Preflight prüft die bereits installierte Rustup-Toolchain und setzt einen expliziten Override, damit die Projektdatei keine Komponenten automatisch nachinstalliert. Das zuvor fehlende Windows-Icon ist als ICO mit dem unveränderten vorhandenen PNG-Bild ergänzt.
+
+## Isolierte Prüfung
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1 -NativePreview -ExportScreenshots
+```
+
+Der erste Lauf prüft den vorhandenen Workspace und die begrenzte Entwicklungsvariante. Der zweite prüft die reguläre Variante ohne Sandbox-Umgebungsflag, weiterhin in einem kurzlebigen Non-root-Container ohne Host-Mounts, Netzwerk oder veröffentlichte Ports. Nur künstliche Dateien unter dem tmpfs werden gescannt. Screenshots liegen anschließend in `.tmp/native-screenshots/`.
+
+Die regulären Prozessprüfungen decken Reports nach Neustart, ältere Scan-IDs, fehlende Quellen, den Ausschluss aktiver Anwendungsdaten und Hardlink-Schutz ab. Der native Tauri-Ablauf prüft Ordnerauswahl, Scans außerhalb der Entwicklungs-Allowlist, gemeinsame GUI-/CLI-Reports und erneutes Laden nach einem GUI-Neustart. Diese Linux-Prüfung ersetzt keine Windows-/WebView2-Abnahme.
+
+Der Git-Workflow bleibt vorerst lokal. Es gibt kein GitHub-Remote und keinen ausgeführten Hosted-Windows-Lauf. Native Windows-Abnahme, Installer, Lizenzentscheidung und vollständige V1-Abnahme bleiben offen.
+
+## Geprüfter Stand am 23. November 2026
+
+120 Rust-Tests, acht Browser-Tests, fünf bestehende Terminal-Prozessprüfungen, drei Berichtvergleichstests und die native Linux-GUI-Prüfung sind erfolgreich. Zusätzlich sind die regulären CLI-Prozessprüfungen, zwei echte TUI-Prozesse (Scan/Neustart), echte GTK-Ordnerauswahl einschließlich Abbrechen, gemeinsame GUI-/CLI-Reports, GUI-Neustart und Quellvergleich bestanden. Der Xvfb-Test fokussiert nur eingeblendete GTK-Dialoge und verwendet die feste virtuelle Bildschirmgeometrie. Beide WebDriver-Ports werden vor dem Test abgewartet.
+
+Die aktuellen Quellen wurden mit den geprüften Build-Eingaben per SHA256 abgeglichen. Für die abschließenden Wiederholungen wurden vorhandene Container-Buildartefakte wiederverwendet und die geänderten Tests neu kompiliert. Windows-GNU-Cross-Kompilierung und Clippy sind sowohl für die eingeschränkte Hosted-Testvariante als auch für die reguläre CLI-Variante erfolgreich; das ist kein MSVC-/WebView2-Ausführungsnachweis.
+
+Linux-Binaries und Prüfsummen sind exportiert; `dphunt --help` wurde erfolgreich in Ubuntu 24.04 unter WSL ausgeführt, ohne Scan oder Datenbankzugriff. Der GUI-Abhängigkeitscheck meldet dort noch fehlende WebKitGTK-4.1-, JavaScriptCoreGTK-4.1- und libsoup-3-Bibliotheken. Auf WSL wurden keine Systempakete installiert und keine GUI gestartet. Der Windows-Preflight verweigert den Build wegen fehlendem Rustup, bevor Abhängigkeiten installiert oder Anwendungen gestartet werden.

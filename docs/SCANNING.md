@@ -6,7 +6,7 @@ Der bestehende Scan-/Report-Vertrag bleibt erhalten. Seit Slice 2 bietet `report
 
 ## Nutzung der Sandbox
 
-Die Anwendung ist noch auf die Docker-Entwicklungsumgebung beschränkt. Der CLI-Start prüft den Sandbox-Modus und Docker; Scanwurzeln müssen unter `/opt/fixtures` oder `/workspace/fixtures` liegen. Datenbanken sind ausschließlich unter `/workspace/state` zulässig. Symbolische Links und mehrfach verlinkte bestehende Datenbankdateien werden als Datenbankziel abgewiesen. Scanquellen und eigene Anwendungsdaten sind räumlich getrennt.
+Die Standard-Buildvariante ist auf die Docker-Entwicklungsumgebung beschränkt. Der CLI-Start prüft den Sandbox-Modus und Docker; Scanwurzeln müssen unter `/opt/fixtures` oder `/workspace/fixtures` liegen. Datenbanken sind ausschließlich unter `/workspace/state` zulässig. Symbolische Links und mehrfach verlinkte bestehende Datenbankdateien werden als Datenbankziel abgewiesen. Scanquellen und eigene Anwendungsdaten sind räumlich getrennt. Die explizite [native Vorabversion](NATIVE_PREVIEW.md) ergänzt frei gewählte Verzeichnisse und dauerhafte, von allen Oberflächen gemeinsam genutzte Reports im lokalen Anwendungsdatenverzeichnis.
 
 ```powershell
 docker compose run --rm --no-deps dev bash /opt/sandbox/demo.sh
