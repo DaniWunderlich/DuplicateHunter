@@ -1,6 +1,6 @@
 # Lokale Entwicklung in Docker
 
-Ergänzung vom 23. November 2026: Eine ausdrücklich gebaute [native Vorabversion](NATIVE_PREVIEW.md) kann aus dem Container exportiert werden. Entwicklung und automatisierte Scans bleiben auf künstliche Daten in kurzlebigen Containern begrenzt. In Ubuntu 24.04 unter WSL wurde nur die exportierte CLI-Hilfe gestartet; für die GUI fehlen dort noch Laufzeitbibliotheken. Git bleibt auf Wunsch des Nutzers lokal.
+Ergänzung vom 23. November 2026: Eine ausdrücklich gebaute [native Vorabversion](NATIVE_PREVIEW.md) kann aus dem Container exportiert werden. Entwicklung und automatisierte Scans bleiben auf künstliche Daten in kurzlebigen Containern begrenzt. In Ubuntu 24.04 unter WSL wurde die exportierte CLI-Hilfe gestartet. Die GUI-Laufzeitbibliotheken wurden anschließend nach ausdrücklicher Nutzerfreigabe installiert und per `ldd` vollständig aufgelöst; ein GUI-Start unter WSL steht noch aus. Git bleibt auf Wunsch des Nutzers lokal.
 
 ## Voraussetzungen und Befund
 

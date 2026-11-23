@@ -65,4 +65,10 @@ Der Git-Workflow bleibt vorerst lokal. Es gibt kein GitHub-Remote und keinen aus
 
 Die aktuellen Quellen wurden mit den geprüften Build-Eingaben per SHA256 abgeglichen. Für die abschließenden Wiederholungen wurden vorhandene Container-Buildartefakte wiederverwendet und die geänderten Tests neu kompiliert. Windows-GNU-Cross-Kompilierung und Clippy sind sowohl für die eingeschränkte Hosted-Testvariante als auch für die reguläre CLI-Variante erfolgreich; das ist kein MSVC-/WebView2-Ausführungsnachweis.
 
-Linux-Binaries und Prüfsummen sind exportiert; `dphunt --help` wurde erfolgreich in Ubuntu 24.04 unter WSL ausgeführt, ohne Scan oder Datenbankzugriff. Der GUI-Abhängigkeitscheck meldet dort noch fehlende WebKitGTK-4.1-, JavaScriptCoreGTK-4.1- und libsoup-3-Bibliotheken. Auf WSL wurden keine Systempakete installiert und keine GUI gestartet. Der Windows-Preflight verweigert den Build wegen fehlendem Rustup, bevor Abhängigkeiten installiert oder Anwendungen gestartet werden.
+Linux-Binaries und Prüfsummen sind exportiert; `dphunt --help` wurde erfolgreich in Ubuntu 24.04 unter WSL ausgeführt, ohne Scan oder Datenbankzugriff. Nach ausdrücklicher Nutzerfreigabe wurde dort `libwebkit2gtk-4.1-0` samt notwendigen Abhängigkeiten installiert: WebKitGTK/JavaScriptCoreGTK 2.52.6 und libsoup 3.4.4. `ldd` findet jetzt alle GUI-Bibliotheken; WSLg stellt `DISPLAY=:0` und `WAYLAND_DISPLAY=wayland-0` bereit. Eine GUI-Ausführung unter WSL wurde damit noch nicht geprüft. Der Windows-Preflight verweigert den Build wegen fehlendem Rustup, bevor Abhängigkeiten installiert oder Anwendungen gestartet werden.
+
+Die exportierte GUI aus PowerShell über WSLg starten:
+
+```powershell
+wsl -d Ubuntu -- /mnt/c/Develop/WIP/Duplicate-Hunter/.tmp/native-preview/linux/duplicate-hunter-desktop
+```
