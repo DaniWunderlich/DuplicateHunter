@@ -28,3 +28,4 @@ workspace = true
 
 [features]
 hosted-windows-tests = ["dh-runtime/hosted-windows-tests"]
+native-app = ["dh-runtime/native-app"]

@@ -16,3 +16,7 @@ workspace = true
 
 [features]
 hosted-windows-tests = []
+native-app = []
+
+[dev-dependencies]
+tempfile.workspace = true
