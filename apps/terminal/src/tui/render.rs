@@ -123,7 +123,7 @@ pub fn draw(frame: &mut Frame<'_>, app: &TuiApp) {
         rows[0],
     );
     if app.view.is_none() {
-        frame.render_widget(Paragraph::new(text(app.language, "n: Scanverzeichnisse eingeben\nr: /opt/fixtures scannen\nF1: alle Tasten\nAlle Daten bleiben im Container.", "n: enter scan directories\nr: scan /opt/fixtures\nF1: all keys\nAll data stays in the container.")).block(Block::bordered().title(text(app.language, "Start", "Start"))).wrap(Wrap { trim: false }), rows[1]);
+        frame.render_widget(Paragraph::new(text(app.language, "n: Scanverzeichnisse eingeben\nr: erneut scannen\nF1: alle Tasten\nScanquellen werden ausschließlich gelesen.", "n: enter scan directories\nr: rescan\nF1: all keys\nScan sources are read only.")).block(Block::bordered().title(text(app.language, "Start", "Start"))).wrap(Wrap { trim: false }), rows[1]);
     } else if app.show_details {
         details(frame, app, rows[1]);
     } else if app.pane() == ViewKind::Treemap {
@@ -484,8 +484,8 @@ fn editor(frame: &mut Frame<'_>, app: &TuiApp, area: Rect) {
     frame.render_widget(Clear, popup);
     let content = if editor.kind == EditorKind::Help {
         text(app.language,
-            "Pfeile: Rechteck/Liste auswählen | l: Listenfokus\nEnter: Verzeichnis/Weitere/Gruppe öffnen; Fundort in Treemap zeigen\nBackspace: Elternverzeichnis | Tab: Ansicht wechseln\nd: Duplikate der Auswahl | /: Suche | f: Filter\no: Größe/Kopien/Einsparpotenzial | a: Sortierrichtung\nm: Speicher/Duplikate/Dateianzahl | e: Scanfehler | i: Details groß\nBild↑/Bild↓: Details scrollen | n: neuer Scan | r: erneut scannen\nEsc/Ctrl+C: laufenden Scan abbrechen | q: beenden\nFormulare: Tab/Shift+Tab Feld, Enter übernehmen (Scanpfade: neue Zeile)\nCtrl+S oder F2: übernehmen | Esc: Entwurf verwerfen\nNur künstliche Container-Daten; keine Dateien werden verändert.",
-            "Arrows: select rectangle/list | l: list focus\nEnter: open directory/Other/group; reveal location in treemap\nBackspace: parent directory | Tab: switch view\nd: duplicates of selection | /: search | f: filters\no: size/copies/savings | a: sort direction\nm: storage/duplicates/file count | e: scan errors | i: full details\nPgUp/PgDn: scroll details | n: new scan | r: rescan\nEsc/Ctrl+C: cancel active scan | q: quit\nForms: Tab/Shift+Tab field, Enter apply (scan paths: newline)\nCtrl+S or F2: apply | Esc: discard draft\nSynthetic container data only; no files are modified.").into()
+            "Pfeile: Rechteck/Liste auswählen | l: Listenfokus\nEnter: Verzeichnis/Weitere/Gruppe öffnen; Fundort in Treemap zeigen\nBackspace: Elternverzeichnis | Tab: Ansicht wechseln\nd: Duplikate der Auswahl | /: Suche | f: Filter\no: Größe/Kopien/Einsparpotenzial | a: Sortierrichtung\nm: Speicher/Duplikate/Dateianzahl | e: Scanfehler | i: Details groß\nBild↑/Bild↓: Details scrollen | n: neuer Scan | r: erneut scannen\nEsc/Ctrl+C: laufenden Scan abbrechen | q: beenden\nFormulare: Tab/Shift+Tab Feld, Enter übernehmen (Scanpfade: neue Zeile)\nCtrl+S oder F2: übernehmen | Esc: Entwurf verwerfen\nScanquellen werden ausschließlich gelesen.",
+            "Arrows: select rectangle/list | l: list focus\nEnter: open directory/Other/group; reveal location in treemap\nBackspace: parent directory | Tab: switch view\nd: duplicates of selection | /: search | f: filters\no: size/copies/savings | a: sort direction\nm: storage/duplicates/file count | e: scan errors | i: full details\nPgUp/PgDn: scroll details | n: new scan | r: rescan\nEsc/Ctrl+C: cancel active scan | q: quit\nForms: Tab/Shift+Tab field, Enter apply (scan paths: newline)\nCtrl+S or F2: apply | Esc: discard draft\nScan sources are read only.").into()
     } else {
         let labels = editor.labels(app.language);
         let mut lines = Vec::new();

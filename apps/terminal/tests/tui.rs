@@ -373,7 +373,7 @@ fn monochrome_and_localised_views_keep_data_and_selection_readable() {
     press(&mut app, KeyCode::F(1));
     let (help, _) = image(&app, 120, 36);
     assert!(help.contains("Arrows"));
-    assert!(help.contains("Synthetic container data"));
+    assert!(help.contains("Scan sources are read only"));
 }
 
 #[test]

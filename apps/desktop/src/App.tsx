@@ -25,6 +25,9 @@ export default function App() {
   const [error, setError] = useState('');
   const [roots, setRoots] = useState('');
   const [defaultRoots, setDefaultRoots] = useState('');
+  const [native, setNative] = useState(false);
+  const [database, setDatabase] = useState('');
+  const [choosing, setChoosing] = useState(false);
   const [mode, setMode] = useState<Mode>('storage');
   const [options, setOptions] = useState<Options>({mode: 'storage', layout: {width: 900, height: 480, min_area: 0.0002}});
   const [draft, setDraft] = useState<Query>(emptyQuery);
@@ -61,10 +64,12 @@ export default function App() {
     let unsubscribe: (() => void) | undefined;
     connect().then(async connected => {
       if (!active) return;
-      const environment = await connected.invoke<{default_roots: string[]}>('desktop_environment');
+      const environment = await connected.invoke<{default_roots: string[]; native: boolean; database: string}>('desktop_environment');
       if (!active) return;
       setRoots(environment.default_roots.join('\n'));
       setDefaultRoots(environment.default_roots.join('\n'));
+      setNative(environment.native);
+      setDatabase(environment.database);
       const receive = (next: Status) => {
         if (!active) return;
         setStatus(next);
@@ -139,6 +144,16 @@ export default function App() {
     setError('');
     void serial(async () => { await bridge.invoke('load_report', {language: prefs.language}); setStatus(await bridge.invoke<Status>('desktop_status')); });
   };
+
+  const chooseDirectories = async () => {
+    if (!bridge) return;
+    setChoosing(true); setError('');
+    try {
+      const selected = await bridge.invoke<string[]>('choose_scan_directories');
+      if (selected.length) setRoots(previous => [...new Set([...previous.split('\n').filter(Boolean), ...selected])].join('\n'));
+    } catch (e) { setError(String(e)); }
+    finally { setChoosing(false); }
+  };
   const cancel = () => {
     if (!bridge) return;
     void serial(async () => { await bridge.invoke('cancel_scan'); setCancelled(true); });
@@ -177,7 +192,7 @@ export default function App() {
       {(error || status.error) && <div className="error-banner" role="alert"><strong>{t.operationError}</strong><span>{error || status.error}</span><button aria-label={t.close} onClick={() => {setError(''); setStatus({...status, error: null});}}>×</button></div>}
       {busy && <section className="progress-panel" aria-live="polite"><div><span className="spinner"/><strong>{label(progress?.event?.phase ?? progress?.stage ?? 'scanning')}</strong><span>{progress?.event?.files_seen ?? '0'} {t.filesLabel} · {format(progress?.event?.bytes_read ?? '0')} {t.read}</span></div><button onClick={cancel} disabled={cancelled}>{cancelled ? t.cancelling : t.cancel}</button></section>}
 
-      {page === 'scan' && <section className="scan-page"><div className="page-heading"><span className="eyebrow">01 / {t.scan.toLocaleUpperCase(prefs.language)}</span><h1>{t.scanTitle}</h1><p>{t.scanIntro}</p></div><div className="scan-columns"><section className="panel scan-form"><div className="panel-heading"><h2>{t.roots}</h2><button className="text-button" disabled={busy || !bridge} onClick={() => setRoots(defaultRoots)}>{t.demo} ↗</button></div><label className="sr-only" htmlFor="roots">{t.roots}</label><textarea id="roots" value={roots} onChange={e => setRoots(e.target.value)} spellCheck={false} rows={6} disabled={busy || !bridge}/><p className="muted small">{t.rootsHint}</p><div className="button-row"><button className="primary" disabled={!bridge || busy} onClick={start}>{t.start} <span>↗</span></button><button disabled={!bridge || busy} onClick={load}>{t.load}</button></div></section><aside className="scan-note"><span className="note-icon">◇</span><h2>{t.safeTitle}</h2><p>{t.safeBody}</p><div className="note-divider"/><p className="small">{t.recent}</p></aside></div></section>}
+      {page === 'scan' && <section className="scan-page"><div className="page-heading"><span className="eyebrow">01 / {t.scan.toLocaleUpperCase(prefs.language)}</span><h1>{t.scanTitle}</h1><p>{t.scanIntro}</p></div><div className="scan-columns"><section className="panel scan-form"><div className="panel-heading"><h2>{t.roots}</h2>{native ? <button className="text-button" disabled={busy || !bridge || choosing} onClick={() => void chooseDirectories()}>{choosing ? t.choosing : t.chooseDirectories} ↗</button> : <button className="text-button" disabled={busy || !bridge} onClick={() => setRoots(defaultRoots)}>{t.demo} ↗</button>}</div><label className="sr-only" htmlFor="roots">{t.roots}</label><textarea id="roots" value={roots} onChange={e => setRoots(e.target.value)} spellCheck={false} rows={6} disabled={busy || !bridge || choosing}/><p className="muted small">{native ? t.nativeRootsHint : t.rootsHint}</p><div className="button-row"><button className="primary" disabled={!bridge || busy || choosing} onClick={start}>{t.start} <span>↗</span></button><button disabled={!bridge || busy || choosing} onClick={load}>{t.load}</button></div></section><aside className="scan-note"><span className="note-icon">◇</span><h2>{t.safeTitle}</h2><p>{t.safeBody}</p><div className="note-divider"/><p className="small">{t.recent}</p>{native && <p className="small path">{t.database}: {database}</p>}</aside></div></section>}
 
       {(page === 'treemap' || page === 'duplicates') && !view && <section className="empty-state"><span>▦</span><h1>{t.noScan}</h1><p>{t.noScanHint}</p><button className="primary" onClick={() => setPage('scan')}>{t.scan}</button></section>}
 

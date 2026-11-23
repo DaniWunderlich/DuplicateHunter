@@ -5,7 +5,7 @@
   "identifier": "local.duplicate-hunter.desktop",
   "build": { "frontendDist": "../dist" },
   "app": {
-    "windows": [{ "label": "main", "title": "Duplicate Hunter", "width": 1280, "height": 840, "minWidth": 480, "minHeight": 520 }],
+    "windows": [{ "label": "main", "create": false, "title": "Duplicate Hunter", "width": 1280, "height": 840, "minWidth": 480, "minHeight": 520 }],
     "security": {
       "csp": "default-src 'self'; connect-src ipc: http://ipc.localhost; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; object-src 'none'; base-uri 'self'; frame-src 'none'",
       "capabilities": ["main"]

@@ -10,7 +10,49 @@ type Shared = Arc<Mutex<Controller>>;
 
 #[tauri::command]
 fn desktop_environment() -> serde_json::Value {
-    serde_json::json!({"default_roots": [dh_runtime::sandbox::fixture_roots()[0].to_string_lossy()]})
+    serde_json::json!({"default_roots": dh_runtime::sandbox::default_roots(),
+        "native": dh_runtime::native::enabled(), "database": desktop_database()})
+}
+
+fn desktop_database() -> std::path::PathBuf {
+    if dh_runtime::native::enabled() {
+        dh_runtime::sandbox::default_database()
+    } else {
+        dh_runtime::sandbox::state_base().join("desktop.sqlite")
+    }
+}
+
+#[tauri::command]
+async fn choose_scan_directories(app: tauri::AppHandle) -> Result<Vec<String>, String> {
+    if !dh_runtime::native::enabled() {
+        return Err("Folder selection requires the native application build".into());
+    }
+    #[cfg(feature = "native-app")]
+    {
+        use tauri_plugin_dialog::DialogExt;
+        tauri::async_runtime::spawn_blocking(move || {
+            app.dialog()
+                .file()
+                .blocking_pick_folders()
+                .unwrap_or_default()
+                .into_iter()
+                .map(|p| {
+                    p.into_path().map_err(|e| e.to_string()).and_then(|p| {
+                        p.into_os_string()
+                            .into_string()
+                            .map_err(|_| "This path cannot be entered as text".to_string())
+                    })
+                })
+                .collect()
+        })
+        .await
+        .map_err(|e| e.to_string())?
+    }
+    #[cfg(not(feature = "native-app"))]
+    {
+        let _ = app;
+        Err("Folder selection requires the native application build".into())
+    }
 }
 
 async fn access<T: Send + 'static>(
@@ -79,13 +121,19 @@ pub fn run() {
         eprintln!("{error}");
         std::process::exit(2);
     }
-    let state: Shared = Arc::new(Mutex::new(Controller::new(
-        dh_runtime::sandbox::state_base().join("desktop.sqlite"),
-    )));
-    tauri::Builder::default()
+    let state: Shared = Arc::new(Mutex::new(Controller::new(desktop_database())));
+    let builder = tauri::Builder::default();
+    #[cfg(feature = "native-app")]
+    let builder = if dh_runtime::native::enabled() {
+        builder.plugin(tauri_plugin_dialog::init())
+    } else {
+        builder
+    };
+    builder
         .manage(state.clone())
         .invoke_handler(tauri::generate_handler![
             desktop_environment,
+            choose_scan_directories,
             desktop_status,
             start_scan,
             load_report,
@@ -95,6 +143,17 @@ pub fn run() {
             update_analysis
         ])
         .setup(move |app| {
+            let window =
+                tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+            let window = if dh_runtime::native::enabled() {
+                // Keep active webview data beside reports so the same scan exclusion covers both.
+                dh_runtime::sandbox::database_path(&desktop_database(), true, Language::De)
+                    .map_err(|error| std::io::Error::other(error.to_string()))?;
+                window.data_directory(dh_runtime::sandbox::state_base().join("webview"))
+            } else {
+                window
+            };
+            window.build()?;
             let handle = app.handle().clone();
             std::thread::Builder::new()
                 .name("desktop-progress".into())

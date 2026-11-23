@@ -83,8 +83,16 @@ pub fn run(
     if !io::stdin().is_terminal() || !io::stdout().is_terminal() {
         return Err(text(
             language,
-            "Die TUI benötigt ein interaktives Terminal. Docker ohne -T starten.",
-            "The TUI requires an interactive terminal. Start Docker without -T.",
+            if dh_runtime::native::enabled() {
+                "Die TUI benötigt ein interaktives Terminal."
+            } else {
+                "Die TUI benötigt ein interaktives Terminal. Docker ohne -T starten."
+            },
+            if dh_runtime::native::enabled() {
+                "The TUI requires an interactive terminal."
+            } else {
+                "The TUI requires an interactive terminal. Start Docker without -T."
+            },
         )
         .into());
     }
@@ -147,12 +155,14 @@ pub fn run(
                             .into();
                         }
                     }
-                    Ok(None) => app.notice = text(
-                        language,
-                        "Kein gespeicherter Scan. n: Verzeichnisse wählen; r: Testbestand scannen.",
-                        "No saved scan. n: choose directories; r: scan fixtures.",
-                    )
-                    .into(),
+                    Ok(None) => {
+                        app.notice = text(
+                            language,
+                            "Kein gespeicherter Scan. n: Verzeichnisse wählen.",
+                            "No saved scan. n: choose directories.",
+                        )
+                        .into()
+                    }
                     Err(error) => {
                         app.notice = format!(
                             "{}: {error}",
