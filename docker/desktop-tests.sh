@@ -35,7 +35,7 @@ python3 - <<'PY'
 import socket, time
 for _ in range(100):
     try:
-        with socket.create_connection(('127.0.0.1',4444),timeout=.1): break
+        with socket.create_connection(('127.0.0.1',4444),timeout=.1), socket.create_connection(('127.0.0.1',4445),timeout=.1): break
     except OSError: time.sleep(.05)
 else: raise SystemExit('tauri-driver not ready')
 PY

@@ -38,6 +38,29 @@ fn modify_detectably(path: &Path, bytes: &[u8]) {
 }
 
 #[test]
+fn application_state_subtree_is_not_scanned_or_counted() {
+    let dir = fixture();
+    write(dir.path(), "documents/a", b"same");
+    write(dir.path(), "documents/b", b"same");
+    write(dir.path(), "state/nested/db.sqlite", b"same");
+    let mut options = ScanOptions::new(vec![dir.path().into()]);
+    options.excluded_paths = vec![dir.path().join("state")];
+    let result = scan(&options, &ScanControl::default()).unwrap();
+    assert_eq!(result.total_files, 2);
+    assert_eq!(result.duplicate_groups[0].copy_count, 2);
+    assert!(
+        result
+            .files
+            .iter()
+            .all(|f| !f.path.display.contains("state"))
+    );
+    assert_eq!(
+        fs::read(dir.path().join("state/nested/db.sqlite")).unwrap(),
+        b"same"
+    );
+}
+
+#[test]
 fn groups_renamed_copies_and_separates_metrics() {
     let dir = fixture();
     write(dir.path(), "a.txt", b"same");
