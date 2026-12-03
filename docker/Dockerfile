@@ -6,7 +6,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     build-essential pkg-config ca-certificates curl file git sqlite3 python3 \
     libwebkit2gtk-4.1-dev libxdo-dev libssl-dev \
     libayatana-appindicator3-dev librsvg2-dev \
-    xvfb xauth webkit2gtk-driver \
+    xvfb xauth webkit2gtk-driver xclip wl-clipboard xdg-utils \
     && rm -rf /var/lib/apt/lists/*
 
 COPY --from=node /usr/local/bin/node /usr/local/bin/node
