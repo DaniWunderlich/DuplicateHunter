@@ -6,6 +6,46 @@ A local application for finding and visualising identical files for Windows and 
 
 **Status:** the Rust engine, CLI, terminal TUI and desktop GUI are implemented in the Docker sandbox: staged BLAKE3 detection, hardlinks, German/English, text/JSON output and SQLite reports. Both interfaces provide a treemap, duplicate list, search, filters and linked navigation through shared application logic. The GUI adds light/dark appearance and resource settings. V1 only reads scanned files.
 
+## Screenshots
+
+Both interfaces show a scan of synthetic sample files. The screenshots use the German interface.
+
+### Desktop GUI
+
+**Treemap showing storage usage by directory**
+
+![Treemap showing storage usage by directory](docs/screenshots/gui-treemap.png)
+
+**Duplicate groups with filters and potential savings**
+
+![Duplicate groups with filters and potential savings](docs/screenshots/gui-duplicates.png)
+
+**Storage explorer file search with a query and wildcard**
+
+![Storage explorer file search with a query and wildcard](docs/screenshots/gui-file-search.png)
+
+**File age and storage shares in the storage explorer**
+
+![File age and storage shares in the storage explorer](docs/screenshots/gui-file-age.png)
+
+### Terminal TUI
+
+**Treemap showing directories and duplicate shares**
+
+![Treemap showing directories and duplicate shares](docs/screenshots/tui-treemap.jpg)
+
+**Duplicate groups with file locations and a BLAKE3 hash**
+
+![Duplicate groups with file locations and a BLAKE3 hash](docs/screenshots/tui-duplicates.jpg)
+
+**Filter dialog for search text, minimum size, extension and directory**
+
+![Filter dialog for search text, minimum size, extension and directory](docs/screenshots/tui-filters.jpg)
+
+**Storage usage and file count by file type**
+
+![Storage usage and file count by file type](docs/screenshots/tui-file-types.jpg)
+
 ## Development
 
 Requires Git, Docker Desktop with Linux containers and Docker Compose. Rust, Node.js, SQLite and Linux GUI libraries are provided by the development image; host installations are unnecessary for this workflow.
