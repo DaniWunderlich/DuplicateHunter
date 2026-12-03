@@ -8,11 +8,17 @@ LARGE_FIXTURE=os.environ.get('DH_LARGE_FIXTURE','/workspace/fixtures/desktop-lar
 ARTIFACTS=pathlib.Path(os.environ.get('DH_ARTIFACTS_DIR','/workspace/screenshots'))
 FORBIDDEN=os.environ.get('WINDIR','/home')
 NATIVE_APP=os.environ.get('DH_NATIVE_APP')=='1'
+SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}}
+if os.name=='nt':
+    SESSION_CAPABILITIES['capabilities']['alwaysMatch']['tauri:options']['webviewOptions']={
+        'additionalBrowserArguments':['--enable-logging','--log-file='+str(pathlib.Path(os.environ['DH_WINDOWS_ROOT'])/'webview2.log')]
+    }
 def request(method, path, data=None):
     body = None if data is None else json.dumps(data).encode()
     req=urllib.request.Request(BASE+path, data=body, method=method, headers={'Content-Type':'application/json'})
     try:
-        with urllib.request.urlopen(req, timeout=30) as response: value=json.load(response)['value']
+        # A first WebView2 environment on a fresh VM can outlast an ordinary IPC call.
+        with urllib.request.urlopen(req, timeout=120 if path=='/session' else 30) as response: value=json.load(response)['value']
     except urllib.error.HTTPError as error:
         raise RuntimeError(error.read().decode()) from error
     return value
@@ -24,7 +30,9 @@ def wait(script):
         try:
             value=execute(script)
             if value: return value
-        except RuntimeError: pass
+        # Only these read-only DOM probes may be repeated after a dropped
+        # keep-alive connection. Mutating IPC/WebDriver requests still fail once.
+        except (RuntimeError, ConnectionError, TimeoutError, urllib.error.URLError): pass
         time.sleep(.1)
     raise AssertionError('Native wait timed out: '+script)
 def click(text):
@@ -33,7 +41,7 @@ def click(text):
 def invoke(command, args):
     return execute('const done=arguments[arguments.length-1]; window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value})).catch(error=>done({error:String(error)}));',[command,args],True)
 try:
-    result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}})
+    result=request('POST','/session',SESSION_CAPABILITIES)
     SESSION=result['sessionId']
     wait('return document.querySelector("#roots") !== null && !document.querySelector("#roots").disabled')
     assert not execute('return document.body.textContent.includes("Browser-Testadapter")')
@@ -185,7 +193,7 @@ try:
     if NATIVE_APP:
         request('DELETE',f'/session/{SESSION}')
         SESSION=None
-        result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}})
+        result=request('POST','/session',SESSION_CAPABILITIES)
         SESSION=result['sessionId']
         wait('return document.querySelector("#roots") !== null && !document.querySelector("#roots").disabled')
         click('Letzten Scan laden')
