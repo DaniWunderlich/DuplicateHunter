@@ -95,6 +95,7 @@ jobs:
             ${{ env.DH_WINDOWS_ROOT }}/screenshots/*.png
             ${{ env.DH_WINDOWS_ROOT }}/tauri-driver*.log
             ${{ env.DH_WINDOWS_ROOT }}/default-guard.log
+            ${{ env.DH_WINDOWS_ROOT }}/webview2.log
             .tmp/ci-windows.log
           include-hidden-files: true
           if-no-files-found: warn

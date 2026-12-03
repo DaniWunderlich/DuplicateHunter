@@ -27,9 +27,47 @@ $env:CARGO_TARGET_DIR = Join-Path $testRoot 'target'
 $env:CARGO_PROFILE_DEV_DEBUG = '0'
 $env:CARGO_BUILD_JOBS = '4'
 function Check-Exit([string]$step) { if ($LASTEXITCODE -ne 0) { throw "$step failed with exit $LASTEXITCODE" } }
+function Get-WebViewVersion {
+    foreach ($key in @('HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}', 'HKCU:\Software\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}')) {
+        $version = (Get-ItemProperty -LiteralPath $key -ErrorAction SilentlyContinue).pv
+        if ($version -match '^\d+\.\d+\.\d+\.\d+$' -and [version]$version -gt [version]'0.0.0.0') { return $version }
+    }
+    return $null
+}
+function Assert-MicrosoftSignature([string]$path) {
+    $signature = Get-AuthenticodeSignature -LiteralPath $path
+    if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { throw "Invalid Microsoft signature: $path" }
+}
 Push-Location $projectRoot
 $driver = $null
 try {
+    # Edge Stable is not a WebView2 Runtime. Prepare only this disposable VM.
+    $runtimeVersion = Get-WebViewVersion
+    if (-not $runtimeVersion) {
+        $bootstrap = Join-Path $testRoot 'MicrosoftEdgeWebview2Setup.exe'
+        Invoke-WebRequest -Uri 'https://go.microsoft.com/fwlink/p/?LinkId=2124703' -OutFile $bootstrap
+        Assert-MicrosoftSignature $bootstrap
+        $installer = Start-Process -FilePath $bootstrap -ArgumentList @('/silent','/install') -Wait -PassThru -WindowStyle Hidden
+        if ($installer.ExitCode -ne 0) { throw "WebView2 bootstrap failed: $($installer.ExitCode)" }
+        $runtimeVersion = Get-WebViewVersion
+        if (-not $runtimeVersion) { throw 'WebView2 Runtime is still missing after setup.' }
+    }
+    $edgeDriver = Join-Path $env:EDGEWEBDRIVER 'msedgedriver.exe'
+    if (-not (Test-Path -LiteralPath $edgeDriver)) { throw 'Hosted image must provide Microsoft Edge Driver.' }
+    $driverVersion = (& $edgeDriver --version) -replace '^.*?(\d+\.\d+\.\d+\.\d+).*$', '$1'
+    $runtimeBuild = ($runtimeVersion -split '\.')[0..2] -join '.'
+    $driverBuild = ($driverVersion -split '\.')[0..2] -join '.'
+    if ($runtimeBuild -ne $driverBuild) {
+        $archive = Join-Path $testRoot 'edgedriver.zip'
+        $driverDirectory = Join-Path $testRoot 'webdriver'
+        Invoke-WebRequest -Uri "https://msedgedriver.microsoft.com/$runtimeVersion/edgedriver_win64.zip" -OutFile $archive
+        Expand-Archive -LiteralPath $archive -DestinationPath $driverDirectory
+        $edgeDriver = Join-Path $driverDirectory 'msedgedriver.exe'
+        Assert-MicrosoftSignature $edgeDriver
+        $driverVersion = (& $edgeDriver --version) -replace '^.*?(\d+\.\d+\.\d+\.\d+).*$', '$1'
+        if ((($driverVersion -split '\.')[0..2] -join '.') -ne $runtimeBuild) { throw 'WebView2 Runtime and downloaded driver versions do not match.' }
+    }
+    Write-Output "WebView2 Runtime: $runtimeVersion; Edge Driver: $driverVersion"
     python -m pip install --only-binary=:all: --require-hashes -r ci/windows-requirements.txt
     Check-Exit 'Pinned Windows test dependency installation'
     python docker/desktop-fixtures.py
@@ -63,14 +101,6 @@ try {
     Check-Exit 'Native Windows Clippy'
     cargo install tauri-driver --version 2.1.0 --locked
     Check-Exit 'Pinned native desktop driver'
-    $edgeDriver = Join-Path $env:EDGEWEBDRIVER 'msedgedriver.exe'
-    if (-not (Test-Path -LiteralPath $edgeDriver)) { throw 'Hosted image must provide Microsoft Edge Driver.' }
-    $edge = Join-Path ${env:ProgramFiles(x86)} 'Microsoft/Edge/Application/msedge.exe'
-    $browserVersion = [Diagnostics.FileVersionInfo]::GetVersionInfo($edge).ProductVersion
-    $driverVersion = (& $edgeDriver --version) -replace '^.*?(\d+\.\d+\.\d+\.\d+).*$', '$1'
-    $browserBuild = ($browserVersion -split '\.')[0..2] -join '.'
-    $driverBuild = ($driverVersion -split '\.')[0..2] -join '.'
-    if ($browserBuild -ne $driverBuild) { throw 'Hosted Edge and driver versions do not match.' }
     $env:DH_NATIVE_BINARY = Join-Path $env:CARGO_TARGET_DIR 'debug/duplicate-hunter-desktop.exe'
     $driverCommand = (Get-Command tauri-driver).Source
     $driver = Start-Process -FilePath $driverCommand -ArgumentList @('--native-driver',('"'+$edgeDriver+'"')) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $testRoot 'tauri-driver.log') -RedirectStandardError (Join-Path $testRoot 'tauri-driver-error.log')
@@ -83,6 +113,20 @@ try {
     New-Item -ItemType Directory -Path $evidencePath -Force | Out-Null
     Copy-Item -LiteralPath $env:DUPLICATE_HUNTER_ACCEPTANCE_OUTPUT -Destination (Join-Path $evidencePath 'windows.json')
     Write-Output 'PASS: native Windows validation on disposable hosted VM completed.'
+}
+catch {
+    # Capture only the throwaway VM's synthetic desktop, including startup errors.
+    try {
+        Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+        $bounds = [Windows.Forms.Screen]::PrimaryScreen.Bounds
+        $bitmap = [Drawing.Bitmap]::new($bounds.Width, $bounds.Height)
+        $graphics = [Drawing.Graphics]::FromImage($bitmap)
+        try {
+            $graphics.CopyFromScreen($bounds.Location, [Drawing.Point]::Empty, $bounds.Size)
+            $bitmap.Save((Join-Path $testRoot 'screenshots/desktop-failure.png'))
+        } finally { $graphics.Dispose(); $bitmap.Dispose() }
+    } catch { Write-Warning "Could not capture isolated Windows desktop: $_" }
+    throw
 }
 finally {
     if ($driver -and -not $driver.HasExited) { Stop-Process -Id $driver.Id -ErrorAction SilentlyContinue }
