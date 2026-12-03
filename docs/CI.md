@@ -14,7 +14,9 @@ Stand: 3. Dezember 2026. Repository: [DaniWunderlich/DuplicateHunter](https://gi
 | `Platform comparison` | Vergleich unabhängig erzeugter Linux-/Windows-Berichte mit gleichen synthetischen Inhalten und Soll-Kennzahlen. |
 | `Required checks` | Abschließender Status; erfolgreich nur, wenn alle vier vorherigen Checks erfolgreich sind. Fehler, Abbruch oder übersprungene Voraussetzungen werden nicht als erfolgreiche Gesamtabnahme behandelt. |
 
-Der letzte Check ist der vorgesehene Pflichtstatus für `main`. Die technische Durchsetzung hängt von den tatsächlich verfügbaren Repository-Schutzregeln ab; deren Live-Konfiguration wird nach dem Bootstrap geprüft. Die Workflowdefinition allein ist kein Nachweis eines bestandenen Hosted-Laufs. Den aktuellen Stand zeigt [GitHub Actions](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
+Der letzte Check ist der vorgesehene Pflichtstatus für `main`. GitHub hat die Einrichtung des Branch-Schutzes am 3. Dezember mit HTTP 403 abgelehnt: Für dieses private Repository ist dafür GitHub Pro oder ein öffentliches Repository erforderlich. Die Sichtbarkeit bleibt unverändert privat. Die PR-Prüfungen laufen, können im aktuellen Tarif aber weder einen Merge mit Fehlern noch direkte Pushes technisch verhindern. Der vereinbarte PR-Ablauf gilt deshalb weiterhin als Arbeitsregel.
+
+Squash-Merge ist aktiviert; Merge-Commits und Rebase-Merges sind deaktiviert. Gemergte PR-Branches werden automatisch gelöscht. Das Workflow-Token ist auch in den Repository-Einstellungen auf lesende Rechte begrenzt und darf keine Pull Requests genehmigen. Die Workflowdefinition allein ist kein Nachweis eines bestandenen Hosted-Laufs. Den aktuellen Stand zeigt [GitHub Actions](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
 
 ## Isolation, Berechtigungen und Nachweise
 

@@ -10,12 +10,13 @@ Stand: 3. Dezember 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versio
 - Entwicklung und erste Tests ausschließlich in Docker mit künstlichen Daten. Keine persönlichen Verzeichnisse oder Laufwerke mounten, auch nicht schreibgeschützt.
 - Keine Installation von Rust, Node-Abhängigkeiten oder Anwendungsdiensten auf dem Host.
 - Ergänzung am 23. November 2026: reguläre native Vorabversion auf Wunsch des Nutzers vorbereiten; Builds und automatisierte Tests bleiben isoliert. Git-Commits vorerst ausschließlich lokal, kein GitHub-Remote anlegen. WSL ist als Linux-Build-/Nutzungsumgebung möglich und ersetzt keine native Windows-Abnahme.
+- Aktualisierung am 3. Dezember 2026: Die frühere Beschränkung auf lokale Commits ist durch die ausdrückliche Freigabe des privaten GitHub-Remotes und externer CI ersetzt. Nur der Erstpush war direkt nach `main` freigegeben; weitere Änderungen folgen per PR und Squash-Merge. [CI-Konfiguration und Tarifgrenze beim Branch-Schutz](CI.md).
 - Lizenz bleibt auf Wunsch offen. **Wiedervorlage zum erreichten Engine-/CLI-Slice:** passende [Lizenzoptionen](LICENSING_OPTIONS.md) sind bereitgestellt; eine Auswahl steht weiterhin aus. Keine Lizenz behaupten oder Release veröffentlichen. Dies ist ein Projektmeilenstein, kein zeitgesteuerter Reminder.
 - Computersteuerung ist für diesen Arbeitsschritt nicht erforderlich. Spätere optische Tests erfolgen automatisiert.
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. Ein statisch geprüfter CI-Workflow liegt unter `.github/workflows/validate.yaml`; er wurde noch nicht veröffentlicht oder extern ausgeführt. Ein Git-Remote ist nicht eingerichtet.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. Das private Remote `DaniWunderlich/DuplicateHunter` enthält den initialen Stand. Der veröffentlichte CI-Workflow unter `.github/workflows/validate.yaml` prüft PRs und `main`; tatsächliche Ergebnisse stehen in [ACCEPTANCE.md](ACCEPTANCE.md), historische Slice-Nachweise unten bleiben erhalten.
 
 Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`; Terminaloberfläche: `feature/terminal-tui`.
 

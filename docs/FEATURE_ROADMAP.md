@@ -1,6 +1,6 @@
 # Erweiterungsplan in vertikalen Slices
 
-Stand: 3. Dezember 2026. Grundlage: [Featureabgleich](FEATURE_AUDIT.md), [Vision](../doc/VISION.md), [SPEC 0.1](../doc/SPEC.md) und [bisheriger Implementierungsplan](IMPLEMENTATION_PLAN.md). **E01–E06 sind im Code umgesetzt und unter Linux isoliert geprüft. E07–E22 und O01–O06 bleiben geplant.** Bedienung und Grenzen: [Speicherexplorer](STORAGE_EXPLORER.md). Schreibende Bereinigung, Veröffentlichung und externe CI sind weiterhin nicht freigegeben.
+Stand: 3. Dezember 2026. Grundlage: [Featureabgleich](FEATURE_AUDIT.md), [Vision](../doc/VISION.md), [SPEC 0.1](../doc/SPEC.md) und [bisheriger Implementierungsplan](IMPLEMENTATION_PLAN.md). **E01–E06 sind im Code umgesetzt und unter Linux isoliert geprüft. E07–E22 und O01–O06 bleiben geplant.** Bedienung und Grenzen: [Speicherexplorer](STORAGE_EXPLORER.md). Das private GitHub-Remote und externe CI sind inzwischen ausdrücklich freigegeben; [CI und PR-Ablauf](CI.md). Schreibende Bereinigung und Releases bleiben getrennte Entscheidungen.
 
 ## Rahmen und Priorisierung
 
@@ -34,7 +34,7 @@ Ausführungsentscheidung vom 3. Dezember: Der Nutzer hat E01–E06 zur lokalen U
 
 ## Vorbedingung: bestehenden Slice 5 abschließen
 
-**Nutzwert:** V1 tatsächlich für Windows und Linux belegen. Voraussetzungen: freigegebene isolierte Windows-Testumgebung; ein vorbereiteter Hosted-Workflow ist vorhanden, Veröffentlichung/externe Ausführung bisher nicht freigegeben.
+**Nutzwert:** V1 tatsächlich für Windows und Linux belegen. Die isolierte Hosted-Windows-Umgebung ist inzwischen freigegeben und der Workflow veröffentlicht. Ein erfolgreicher Lauf einschließlich Plattformvergleich bleibt als Nachweis erforderlich; aktueller Stand in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 **Umfang:** Native MSVC-/WebView2-/ConPTY-Läufe, dieselben synthetischen Abnahmebestände und unabhängig erzeugte Linux-/Windows-Berichte. Vorhandene Windows-Pfad-/Hardlink-/Sharing-Tests wirklich ausführen. Lizenzentscheidung bleibt eigener offener Punkt vor Veröffentlichung; keine Lizenz erfinden.
 

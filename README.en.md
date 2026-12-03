@@ -64,7 +64,9 @@ An explicitly built [native preview](docs/NATIVE_PREVIEW.md) (German) adds freel
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
 ```
 
-Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; native Windows acceptance remains pending. Git commits remain local for now.
+Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; the [acceptance matrix](docs/ACCEPTANCE.md) records the actual platform validation status (German).
+
+The initial push to `main` is complete. Further changes use pull requests with Linux/Windows tests, platform comparison and squash merging. [CI and contribution workflow](docs/CI.md) describe the checks and the plan limitation affecting branch protection (German). [Current CI runs](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
 
 [Project documentation and implementation plan](docs/README.md) (German)
 

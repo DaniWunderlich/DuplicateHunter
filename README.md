@@ -64,7 +64,9 @@ Eine ausdrücklich gebaute [native Vorabversion](docs/NATIVE_PREVIEW.md) ergänz
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
 ```
 
-Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; eine native Windows-Abnahme bleibt offen. Git-Commits bleiben vorerst lokal.
+Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; den tatsächlichen Plattform-Prüfstand dokumentiert die [Abnahmematrix](docs/ACCEPTANCE.md).
+
+Der Erstpush nach `main` ist erfolgt. Weitere Änderungen laufen über Pull Requests mit Linux-/Windows-Tests, Plattformvergleich und Squash-Merge. [CI und Beitragsworkflow](docs/CI.md) beschreiben die Prüfungen und die tarifbedingte Grenze beim Branch-Schutz. [Aktuelle CI-Läufe](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
 
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
 

@@ -1,5 +1,7 @@
 # Lokale Entwicklung in Docker
 
+Aktualisierung vom 3. Dezember 2026: Der Nutzer hat das private GitHub-Remote und externe CI freigegeben. Der erste Push nach `main` ist erfolgt; weitere Änderungen laufen über PRs mit Squash-Merge. Linux-Docker und die kurzlebige Windows-VM verwenden weiterhin ausschließlich künstliche Daten. Details, Live-Läufe und die Einschränkung beim Branch-Schutz: [CI und Beitragsworkflow](CI.md). Frühere Befunde unten beschreiben den damaligen lokalen Stand.
+
 Ergänzung vom 23. November 2026: Eine ausdrücklich gebaute [native Vorabversion](NATIVE_PREVIEW.md) kann aus dem Container exportiert werden. Entwicklung und automatisierte Scans bleiben auf künstliche Daten in kurzlebigen Containern begrenzt. In Ubuntu 24.04 unter WSL wurde die exportierte CLI-Hilfe gestartet. Die GUI-Laufzeitbibliotheken wurden anschließend nach ausdrücklicher Nutzerfreigabe installiert und per `ldd` vollständig aufgelöst; ein GUI-Start unter WSL steht noch aus. Git bleibt auf Wunsch des Nutzers lokal.
 
 ## Voraussetzungen und Befund

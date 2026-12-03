@@ -1,8 +1,8 @@
 # V1-Abnahme und Plattformnachweise
 
-Stand: 23. November 2026. Maßgeblich bleiben die zehn Kriterien aus [SPEC Abschnitt 15](../doc/SPEC.md). **V1 ist noch nicht vollständig abgenommen:** Der native Windows-Lauf und der anschließende Vergleich unabhängig erzeugter Plattformberichte fehlen. Ein vorbereiteter Workflow oder eine Cross-Kompilierung ersetzt diesen Nachweis nicht.
+Stand: 3. Dezember 2026. Maßgeblich bleiben die zehn Kriterien aus [SPEC Abschnitt 15](../doc/SPEC.md). **V1 ist noch nicht vollständig abgenommen:** Der erfolgreiche native Windows-Lauf und der anschließende Vergleich unabhängig erzeugter Plattformberichte fehlen. Ein vorbereiteter Workflow oder eine Cross-Kompilierung ersetzt diesen Nachweis nicht.
 
-Der ursprüngliche Dokumentationsabgleich vom 3. Dezember erzeugte noch keine neuen Anwendungsläufe. Anschließend wurden E01–E06 auf Nutzerauftrag lokal umgesetzt und erneut unter Linux geprüft; die Ergänzung am Ende dieses Dokuments beschreibt diese Nachweise. Die zehn V1-Kriterien bleiben erhalten. Die native Windows-Abnahme wurde vom Nutzer ausdrücklich vertagt; die Windows-Spalte bleibt offen.
+Der ursprüngliche Dokumentationsabgleich vom 3. Dezember erzeugte noch keine neuen Anwendungsläufe. Anschließend wurden E01–E06 auf Nutzerauftrag lokal umgesetzt und erneut unter Linux geprüft; die Ergänzung am Ende dieses Dokuments beschreibt diese Nachweise. Die zunächst vertagte Windows-Abnahme ist durch die anschließende Freigabe des privaten GitHub-Remotes und externer CI wieder aufgenommen. Der [erste Hosted-Lauf](https://github.com/DaniWunderlich/DuplicateHunter/actions/runs/47140581639) prüft den veröffentlichten Stand `90c56eb`. Ein gestarteter Lauf gilt noch nicht als bestandene Abnahme; historische Nachweise und die zehn V1-Kriterien bleiben erhalten. [CI-Konfiguration und PR-Ablauf](CI.md).
 
 ## Abnahmematrix
 
@@ -51,7 +51,7 @@ Die Standard-Linux-Grenzen gelten unverändert. Für Windows werden gewöhnliche
 
 ## Lokal mögliche Cross-Prüfung
 
-Die ergänzte [native Vorabversion](NATIVE_PREVIEW.md) ist unter Linux inzwischen ebenfalls als reguläre Anwendung mit dauerhaftem, gemeinsamem Reportpfad und nativer Ordnerauswahl geprüft. Die Windows-Spalte bleibt weiterhin offen; Git-Commits bleiben auf ausdrücklichen Nutzerwunsch vorerst lokal.
+Die ergänzte [native Vorabversion](NATIVE_PREVIEW.md) ist unter Linux inzwischen ebenfalls als reguläre Anwendung mit dauerhaftem, gemeinsamem Reportpfad und nativer Ordnerauswahl geprüft. Windows-Nachweise werden über die inzwischen freigegebene Hosted-CI ergänzt.
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/check-windows-cross.ps1
@@ -61,7 +61,7 @@ Der Docker-Target `windows-cross-check` installiert MinGW und das Rust-Ziel `x86
 
 Die Cross-Prüfung berücksichtigt jetzt zusätzlich die reguläre CLI-Variante mit `native-app`. Der bislang fehlende Windows-Iconpfad wurde mit einem ICO des bestehenden PNG-Bilds vervollständigt. Ein vorbereiteter lokaler MSVC-Build ersetzt die noch fehlende isolierte Windows-Ausführung nicht.
 
-## Aktueller Prüfstand
+## Historischer Prüfstand vor dem GitHub-Bootstrap
 
 - Frontend-Linting, TypeScript-Typprüfung und Vite-Build im Container erfolgreich. ESLint 10.15.0, typescript-eslint 8.73.0 und React-Hooks-Prüfungen sind gepinnt. TypeScript wurde auf 6.0.3 festgelegt, weil die stabile Linterversion den vorherigen Compiler 7.0.2 noch nicht unterstützt; Peer-Abhängigkeiten werden nicht erzwungen.
 - Windows-GNU-Cross-Kompilierung und Clippy für die oben genannten Crates erfolgreich, einschließlich Windows-spezifischer Testquellen. Eine Windows-spezifische Clippy-Meldung zur UTF-16-Konvertierung wurde behoben.
@@ -73,7 +73,7 @@ Ergänzung vom 23. November 2026 auf `feature/native-preview`: 120 Rust-Tests (2
 
 ## E01–E06: lokale Erweiterungsprüfung vom 3. Dezember 2026
 
-Der Nutzer hat „Vorerst lokal weiterarbeiten; Windows-Abnahme offen lassen“ gewählt. Es wurden kein Remote angelegt, kein Code veröffentlicht, keine externe CI gestartet und keine persönlichen Laufwerke oder NAS-Freigaben getestet.
+Für diese Erweiterungsprüfung hatte der Nutzer „Vorerst lokal weiterarbeiten; Windows-Abnahme offen lassen“ gewählt. Bei diesem damaligen Prüfschritt wurden kein Remote angelegt, kein Code veröffentlicht, keine externe CI gestartet und keine persönlichen Laufwerke oder NAS-Freigaben getestet. Die anschließende GitHub-Freigabe ist oben getrennt dokumentiert.
 
 - **141 Rust-Tests erfolgreich:** 27 Analyse/Explorer einschließlich Glob-Semantik, 26 Engine/Quellen/Blockbelegungs-Tests, zwölf SQLite-/Abnahmefälle einschließlich Legacy-Migration, vier Runtime-Tests, zwölf Layout-, 27 CLI-, 22 TUI- und elf Desktop-Rust-Tests. Neue Fälle prüfen insbesondere Sparse-Dateien, physische Hardlink-Zählung, Hash-Mindestgröße, Ausschlüsse, Quellwechsel, Offline-Dateisuche, unbekannte Blockwerte, Statistikgrenzen, native Pfadkodierung und erhaltene TUI-Filter.
 - **Zwölf Playwright-Tests erfolgreich:** bisherige acht Abläufe plus Quellen/Scanoptionen, allgemeine Dateisuche mit erhaltenem Entwurf, Baum/Rangliste/Statistik-Drill-down/gemeinsame Spalten und schmale englische Hellansicht. Die fünfte Navigationsschaltfläche wird mobil passend umgebrochen. Screenshots der neuen Ansichten wurden gesichtet.
