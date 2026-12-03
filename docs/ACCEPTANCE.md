@@ -2,6 +2,8 @@
 
 Stand: 23. November 2026. Maßgeblich bleiben die zehn Kriterien aus [SPEC Abschnitt 15](../doc/SPEC.md). **V1 ist noch nicht vollständig abgenommen:** Der native Windows-Lauf und der anschließende Vergleich unabhängig erzeugter Plattformberichte fehlen. Ein vorbereiteter Workflow oder eine Cross-Kompilierung ersetzt diesen Nachweis nicht.
 
+Dokumentationsabgleich vom 3. Dezember 2026: Die [Featurematrix](FEATURE_AUDIT.md) gleicht die neue Ideensammlung mit dem Code und vorhandenen Tests ab. Es wurden dabei keine Anwendungstests neu ausgeführt und keine zusätzlichen Plattformnachweise erzeugt; der nachfolgende historische Prüfstand bleibt unverändert. Erweiterungen stehen im [Slice-Plan](FEATURE_ROADMAP.md) und erweitern die zehn V1-Kriterien nicht.
+
 ## Abnahmematrix
 
 | Nr. | Kriterium | Linux-Nachweis | Windows-Nachweis |

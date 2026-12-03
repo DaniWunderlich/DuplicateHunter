@@ -1,6 +1,6 @@
-# Erster Entwicklungsplan
+# Implementierungsplan und V1-Stand
 
-Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Version 0.1. Dieser Plan konkretisiert die Reihenfolge; der vollständige V1-Umfang bleibt erhalten.
+Stand: 3. Dezember 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Version 0.1. Dieser Plan dokumentiert die bestehenden Slices 0–5 und ihren historischen Prüfstand; der vollständige V1-Umfang bleibt erhalten. Der aktuelle [Featureabgleich](FEATURE_AUDIT.md) und der [Erweiterungsplan E01–E22](FEATURE_ROADMAP.md) ergänzen die nachfolgenden Arbeiten, ohne abgeschlossene Slices neu zu nummerieren.
 
 ## Vereinbarte Entscheidungen
 
@@ -15,7 +15,7 @@ Stand: 22. November 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versi
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. CI und Remote-Konfiguration sind noch nicht eingerichtet.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. Ein statisch geprüfter CI-Workflow liegt unter `.github/workflows/validate.yaml`; er wurde noch nicht veröffentlicht oder extern ausgeführt. Ein Git-Remote ist nicht eingerichtet.
 
 Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`; Terminaloberfläche: `feature/terminal-tui`.
 
@@ -81,7 +81,7 @@ Status: am 22. November 2026 umgesetzt und über den regulären Desktop-Docker-B
 
 115 Rust-Tests, acht Playwright-Tests, fünf echte Terminal-Prozesstests und der separate native Tauri-/WebKit-Ablauf erfolgreich. Formatierung, TypeScript, Vite-Build und Clippy ohne Warnungen geprüft. Screenshots einschließlich schmaler Ansicht und Hell/Dunkel gesichtet. Inhalte und Dateinamen des GUI-Testbestands unverändert; Docker-Isolation per Inspect bestätigt. Kein Host-App-Start und keine Windows-Abnahme behauptet. Bedienung, genaue Werkzeugversionen und Prüfgrenzen: [DESKTOP.md](DESKTOP.md).
 
-**Nächster Schritt: Slice 5 – Plattformvalidierung und V1-Abnahme.** Dafür bleibt eine isolierte Windows-Testumgebung erforderlich; persönliche Host-Verzeichnisse bleiben außerhalb der Freigabe.
+**Offener V1-Meilenstein: Slice 5 – Plattformvalidierung und V1-Abnahme.** Die native Vorabversion ist inzwischen ergänzt. Für den Abschluss bleibt eine isolierte Windows-Testumgebung erforderlich; persönliche Host-Verzeichnisse bleiben außerhalb der Testfreigabe.
 
 ## Slice 5 – Plattformvalidierung und V1-Abnahme
 
@@ -96,6 +96,16 @@ Der Workflow für Linux-Docker, eine kurzlebige GitHub-hosted Windows-VM und abs
 ## Ergänzungsmeilenstein – Native Vorabversion
 
 Ergänzungsmeilenstein am 23. November 2026 auf `feature/native-preview`: reguläre, ausdrücklich gewählte Buildvariante mit nativer Ordnerauswahl, freien Scanverzeichnissen und gemeinsamer dauerhafter SQLite-Datenbank für alle Oberflächen umgesetzt. Eigene Report-/Webview-Daten werden vom Scan ausgeschlossen. Linux-Binaries lassen sich aus einem gestoppten Container exportieren; ein Windows-MSVC-Buildskript prüft vorhandene Werkzeuge ohne automatische Installation. Lokaler Windows-Preflight meldet fehlendes Rustup; Windows-Ausführung bleibt offen. 120 Rust-, acht Browser-, fünf bestehende Terminal-Prozess- und drei Berichtvergleichstests sowie native Linux-GUI erfolgreich; zusätzlich reguläre CLI-/TUI-/GUI-Abläufe mit echten Dialogen und Neustart nachgewiesen. Details und WSL-Voraussetzungen: [Native Vorabversion](NATIVE_PREVIEW.md). Kein Remote, Push, PR, Merge oder Release angelegt.
+
+## Featureabgleich und weitere Produktentwicklung
+
+Am 3. Dezember 2026 wurden die bereitgestellten TreeSize-/DH-Ideen gegen Code, Tests und Dokumentation abgeglichen. Dieser Arbeitsschritt umfasst keine Implementierung neuer Funktionen und keinen erneuten Anwendungstest. Die [vollständige Matrix](FEATURE_AUDIT.md) unterscheidet nutzbare Funktionen, Teilumsetzungen, fehlende Funktionen und bewusst zurückgestellte bzw. ausgeschlossene Ideen.
+
+Wesentliche vorhandene Basis: mehrstufige BLAKE3-Erkennung, Hardlink-bereinigtes theoretisches Einsparpotenzial, mehrere Wurzeln, Abbruch, SQLite-Snapshots, gemeinsame Filter/Navigation, Treemap einschließlich Duplikatfarben, CLI/TUI/GUI und Offline-Analyse. Dabei gelten die Grenzen der [Plattformabnahme](ACCEPTANCE.md).
+
+Wesentliche Lücken: Laufwerksübersicht, belegte statt nur logische Bytes, frei wählbare Ausschlüsse und Hash-Mindestgröße, vollständiger Speicherexplorer, Dateityp-/Altersstatistiken, Suche über alle Dateien, Profile, Historienauswahl/Scanvergleich, CSV/HTML-Reports und Hash-Cache/inkrementelle Scans. Fortschritt ist noch keine Live-Analyse; paralleles Hashing ist noch keine parallele Traversierung. Metadaten-/Namens-Kandidatensuche, einzigartige Dateien und Redundanzmatrix sind zusätzliche offene Analysefunktionen.
+
+Empfehlung nach V1-Abnahme: **E01–E06** als erste lesende Erweiterungsetappe. Die weiteren Slices sind mit Voraussetzungen, Lieferumfang und Abnahmekriterien im [Erweiterungsplan](FEATURE_ROADMAP.md) beschrieben. Auswahl und Dry-Run bleiben lesend; tatsächliche Bereinigung bleibt entsprechend SPEC V3 und wird separat freigegeben. Niedrig priorisierte Remote-/Cloud- und Spezialfunktionen werden nicht zur V1-Pflicht.
 
 ## Erforderliche Funktionstests ab Slice 1
 

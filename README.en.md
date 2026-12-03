@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
 
-Currently passing: 120 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
+Last documented test run, 23 November 2026: 120 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration passed. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
 
 Scan synthetic demo files and load the saved report in English in the same container:
 
@@ -67,6 +67,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1
 Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; native Windows acceptance remains pending. Git commits remain local for now.
 
 [Project documentation and implementation plan](docs/README.md) (German)
+
+The TreeSize/DH ideas were checked against the code on 3 December 2026: [feature status and gaps](docs/FEATURE_AUDIT.md), [prioritised slice plan](docs/FEATURE_ROADMAP.md) (German). Storage statistics, general file search, scan comparisons and additional exports are planned extensions; V1 remains read-only.
 
 ## Licence
 

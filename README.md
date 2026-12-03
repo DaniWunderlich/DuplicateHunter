@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 Die GUI läuft dabei auf einer virtuellen Anzeige im Container. Erzeugte Screenshots werden optional nach `.tmp/desktop-screenshots/` kopiert, ohne Host-Mount für die Anwendung. Architektur und Bedienung: [Desktop-GUI](docs/DESKTOP.md).
 
-Aktuell bestanden: 120 Rust-Tests, acht Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
+Zuletzt dokumentierter Prüflauf vom 23. November 2026: 120 Rust-Tests, acht Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration bestanden. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
 
 Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
 
@@ -67,6 +67,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1
 Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; eine native Windows-Abnahme bleibt offen. Git-Commits bleiben vorerst lokal.
 
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
+
+Die TreeSize-/DH-Ideensammlung ist mit Stand 3. Dezember 2026 gegen den Code abgeglichen: [Featurestatus und Lücken](docs/FEATURE_AUDIT.md), [priorisierter Slice-Plan](docs/FEATURE_ROADMAP.md). Speicherstatistiken, allgemeine Dateisuche, Scanvergleich und zusätzliche Exporte sind geplante Erweiterungen; V1 bleibt read-only.
 
 ## Lizenz
 

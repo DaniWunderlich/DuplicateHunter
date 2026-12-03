@@ -1,6 +1,6 @@
 # Engine, CLI und Persistenz – Slice 1
 
-Stand: 22. November 2026. Implementiert und getestet im Linux-Container. Kein GUI-/TUI- oder Windows-Abnahmenachweis.
+Codeabgleich: 3. Dezember 2026; historische Testnachweise siehe [V1-Abnahme](ACCEPTANCE.md). Engine, CLI und Persistenz sind implementiert und unter Linux im Container geprüft; GUI und TUI nutzen inzwischen dieselbe Basis. Native Windows-Abnahme bleibt offen. Dieser Dokumentationsabgleich ist kein erneuter Testlauf.
 
 Der bestehende Scan-/Report-Vertrag bleibt erhalten. Seit Slice 2 bietet `report --analysis` zusätzlich [gemeinsame Filter, Navigation und Treemap-View-Modelle](ANALYSIS.md), ohne Quelldateien erneut zu öffnen.
 
@@ -66,7 +66,7 @@ Ctrl+C (unter Unix auch SIGTERM/SIGHUP) setzt einen gemeinsamen Abbruch-Token. D
 
 - `dh-core`: verlustfreie Pfade und Modelle, Plattformadapter, Scanner, Hashing, Gruppen/Kennzahlen, Fortschritt und Abbruch. Keine Datenbank- oder UI-Abhängigkeit, keine Datei-Schreiboperationen.
 - `dh-data`: normalisierte SQLite-Tabellen, versionierte Migration und transaktionale Speicherung/Laden. Kein Cache für Folgescans.
-- `apps/terminal` (`dphunt`): clap-Aufrufe, Entwicklungsschutz, Sprachdarstellung, Signalbehandlung und Anbindung der Engine/Persistenz. TUI folgt später.
+- `apps/terminal` (`dphunt`): clap-Aufrufe, Entwicklungsschutz, Sprachdarstellung, Signalbehandlung und Anbindung der Engine/Persistenz. Die vorhandene [TUI](TUI.md) verwendet dieselben Dienste.
 
 1. Scanwurzeln validieren, ohne Symlinks/Reparse Points zu verfolgen. Überlappende kanonische Wurzeln zusammenfassen; angefragte und wirksame Wurzeln getrennt aufbewahren.
 2. Reguläre Dateien und Verzeichnisse erfassen, einschließlich leerer Verzeichnisse. Unlesbare Dateien und Traversierungsfehler strukturiert melden und fortfahren. Spezielle Dateien überspringen.
@@ -80,6 +80,8 @@ Ctrl+C (unter Unix auch SIGTERM/SIGHUP) setzt einen gemeinsamen Abbruch-Token. D
 Unter Linux verwendet der Dateiadapter [`openat2`](https://man7.org/linux/man-pages/man2/openat2.2.html) mit `RESOLVE_NO_SYMLINKS`/`RESOLVE_NO_MAGICLINKS`, um alle Pfadkomponenten beim Dateiöffnen ohne Linkverfolgung aufzulösen. Die aktuelle Linux-Implementierung benötigt dafür Kernel 5.6 oder neuer; sie fällt bei fehlendem Systemaufruf mit einem lesbaren Fehlerstatus aus, statt auf unsichere Linkverfolgung zurückzufallen. Windows-Code kapselt Reparse-Point-Öffnung und Handle-basierte Identität; er ist hier noch nicht nativ geprüft.
 
 ## Kennzahlen und Datenformat
+
+Die Verzeichniserfassung erfolgt sequenziell mit WalkDir, das Hashing parallel über Rayon. `ScanOptions.excluded_paths` wird für interne Anwendungsdaten verwendet; frei konfigurierbare Benutzer-Ausschlüsse sind noch nicht an CLI/GUI/TUI angebunden. Ein Mindestgrößenfilter existiert nur nachträglich in der Gruppenanalyse, nicht vor dem Hashing. Live-Ereignisse liefern Fortschritt, noch keine laufend aktualisierte Ergebnisanalyse. Geplante Ergänzungen: [E03, E09 und E10](FEATURE_ROADMAP.md).
 
 - `total_files`: erfasste reguläre Dateipfade, einschließlich als unlesbar markierter Einträge.
 - `total_bytes`: logische Summe ihrer erfassten Größen; Hardlink-Pfade bleiben dabei Fundorte. Kein Wert tatsächlich allokierter Blöcke.
@@ -101,6 +103,8 @@ Dateistatus: `unique_size` ohne Hashbedarf, `partial_only` nach Vorfilter ohne V
 Migration: `crates/dh-data/migrations/0001_initial.sql`, `PRAGMA user_version = 1`, eigene Application-ID. Tabellen: `scans`, `roots`, `directories`, `files`, `duplicate_groups`, `group_files`, `scan_errors`. Fremdschlüssel sichern Gruppenmitgliedschaften; eine fehlgeschlagene Transaktion hinterlässt keine halben Scan-Ergebnisse. Unbekannte neuere Schemas und fremde Datenbanken werden abgewiesen.
 
 `report` öffnet die Datenbank ausschließlich lesend und erzeugt keine fehlende Datenbank. Ohne ID lädt es den zuletzt eingefügten Scan. Ein Scanlauf wird einschließlich Teilergebnis-/Abbruchstatus vollständig gespeichert und identisch rekonstruiert. Der Scanner beginnt keine Datenbanktransaktion während des Hashens.
+
+SQLite-Speicherung ist kein Scanvergleich, Hash-Cache oder portabler SQLite-Export. Die GUI lädt bisher nur den letzten Scan; Core, CLI und TUI unterstützen auch eine Scan-ID. JSON-Reports enthalten die vollständige erfasste Dateiliste; CSV, HTML und ein dedizierter Datei-/Exportdialog fehlen. Einzelheiten und Planung stehen im [Featureabgleich](FEATURE_AUDIT.md) und [Erweiterungsplan](FEATURE_ROADMAP.md).
 
 ## Verifikation und Grenzen
 

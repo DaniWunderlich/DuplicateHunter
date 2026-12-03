@@ -1,6 +1,6 @@
 # Gemeinsame Analyse und Treemap – Slice 2
 
-Stand: 22. November 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. Implementiert und geprüft in der Linux-Docker-Sandbox; noch kein GUI-/TUI-Rendering und keine native Windows-Abnahme.
+Codeabgleich: 3. Dezember 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. GUI und TUI verwenden inzwischen dieselben View-Modelle und das gemeinsame Layout. Historische Linux-Prüfnachweise siehe [V1-Abnahme](ACCEPTANCE.md); native Windows-Abnahme bleibt offen. Dieser Dokumentationsabgleich ist kein neuer Testlauf.
 
 ## Ausprobieren
 
@@ -27,7 +27,7 @@ Diese Beispielpfade existieren nur nach Ausführung der Demo im selben Container
 
 - `dh-app`: aus `ScanResult` einen validierten Verzeichnisindex aufbauen; Filter, Sortierung, Navigation und serialisierbare View-Modelle erstellen. Keine SQLite-, Dateisystem- oder UI-Abhängigkeit.
 - `dh-treemap`: gewichtete Knoten für ein vorgegebenes Seitenverhältnis anordnen; normierte Koordinaten und „Weitere“-Ziele liefern. Keine Scan-, Pfad-, Datenbank- oder UI-Logik.
-- CLI: SQLite-Snapshot laden, Optionen an die gemeinsame Logik übergeben, Text oder JSON ausgeben. Die spätere GUI/TUI kann dieselben Rust-Typen verwenden.
+- CLI: SQLite-Snapshot laden, Optionen an die gemeinsame Logik übergeben, Text oder JSON ausgeben. GUI und TUI verwenden dieselben Rust-Typen über ihre Adapter.
 
 Der Lockfile enthält nur zusätzliche lokale Workspace-Einträge. Bestehende externe Versionen wurden unverändert übernommen, ohne neue Registry-Abhängigkeiten einzuführen.
 
@@ -47,6 +47,10 @@ Ein Gruppenfilter ist erfüllt, wenn **mindestens eine einzelne Datei gleichzeit
 Gleichstände werden anhand der stabilen Gruppen-ID aufgelöst. Eine passende Gruppe liefert immer **alle** Fundorte, auch Kopien außerhalb des Verzeichnisses oder ohne passende Endung/Suchzeichenfolge. `FileLocation.in_scope` und `matches_filter` unterscheiden Verzeichniszugehörigkeit und vollständigen Treffer. Der repräsentative Name stammt von einem tatsächlich passenden Fundort.
 
 Filter beeinflussen die Duplikatliste. Die Treemap zeigt weiterhin den vollständigen ausgewählten Verzeichnisbereich; ihre Flächenwerte werden nicht heimlich durch einen Text- oder Endungsfilter verändert.
+
+Diese Filter bilden noch keine allgemeine Dateisuche: einzigartige Dateien werden dadurch nicht als Trefferliste durchsucht. Wildcards, Regex, Maximalgröße, Datums-/Attributfilter, OR-Ausdrücke und gespeicherte Suchprofile fehlen. `min_size` begrenzt nur fertige Gruppen, nicht die beim Scan gelesenen Kandidaten. Geplant in [E03 und E06–E08](FEATURE_ROADMAP.md).
+
+Die Hierarchie liegt vollständig als Index vor; die Oberflächen zeigen navigierbare Kinder und Breadcrumbs, noch keinen aufklappbaren Verzeichnisbaum. Prozentangaben in der Treemap bezeichnen Duplikatanteile, keine Belegung relativ zum Elternverzeichnis. Größenranglisten aller Dateien, Unterverzeichniszähler, Dateityp-/Altersstatistiken und belegte Blöcke sind offen ([E02, E04 und E05](FEATURE_ROADMAP.md)). `RevealFile` navigiert innerhalb der Analyse; eine OS-Dateimanageraktion ist noch nicht angebunden (E01).
 
 ## Hierarchie, Kennzahlen und IDs
 
