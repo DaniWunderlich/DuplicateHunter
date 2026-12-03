@@ -58,6 +58,74 @@ fn fixture() -> (tempfile::TempDir, TuiApp) {
     app.rebuild(60, 18).unwrap();
     (dir, app)
 }
+
+#[test]
+fn storage_views_search_all_files_and_preserve_duplicate_filters() {
+    let (_root, mut app) = fixture();
+    app.session
+        .as_mut()
+        .unwrap()
+        .set_query(dh_app::DuplicateQuery {
+            search: "original-draft".into(),
+            ..dh_app::DuplicateQuery::default()
+        })
+        .unwrap();
+    press(&mut app, KeyCode::Char('v'));
+    assert!(app.storage.view.is_some());
+    press(&mut app, KeyCode::Char('g'));
+    assert!(!app.storage.view.as_ref().unwrap().largest.is_empty());
+    press(&mut app, KeyCode::Char('u'));
+    app.editor.as_mut().unwrap().values = vec![
+        "a.txt".into(),
+        "txt".into(),
+        "*.txt".into(),
+        "0".into(),
+        String::new(),
+        "false".into(),
+        "false".into(),
+    ];
+    press(&mut app, KeyCode::F(2));
+    assert_eq!(app.storage.view.as_ref().unwrap().match_count, 1);
+    assert_eq!(
+        app.storage.view.as_ref().unwrap().matches[0].node.label,
+        "a.txt"
+    );
+    assert_eq!(
+        app.session.as_ref().unwrap().query().search,
+        "original-draft"
+    );
+    press(&mut app, KeyCode::Esc);
+    assert!(app.storage.page.is_none());
+}
+
+#[test]
+fn malformed_scan_form_is_rejected_without_panicking_or_mutating_configuration() {
+    let (_root, mut app) = fixture();
+    let roots = app.config.roots.clone();
+    press(&mut app, KeyCode::Char('n'));
+    app.editor.as_mut().unwrap().values = vec![String::new()];
+    assert!(matches!(app.handle_key(key(KeyCode::F(2))), Effect::None));
+    assert!(app.editor.as_ref().unwrap().error.is_some());
+    assert_eq!(app.config.roots, roots);
+}
+
+#[test]
+fn general_search_keeps_no_extension_and_statistic_filter_until_explicit_reset() {
+    let (_root, mut app) = fixture();
+    app.storage.options.query.extension = Some(String::new());
+    app.storage.options.query.category = Some("no_extension".into());
+    press(&mut app, KeyCode::Char('u'));
+    assert_eq!(app.editor.as_ref().unwrap().values[1], "-");
+    press(&mut app, KeyCode::F(2));
+    assert_eq!(app.storage.options.query.extension, Some(String::new()));
+    assert_eq!(
+        app.storage.options.query.category.as_deref(),
+        Some("no_extension")
+    );
+    assert!(app.storage.view.as_ref().unwrap().match_count > 0);
+    press(&mut app, KeyCode::Char('R'));
+    assert_eq!(app.storage.options.query, dh_app::FileQuery::default());
+}
 fn select(app: &mut TuiApp, label: &str) {
     if !app.list_focus {
         press(app, KeyCode::Char('l'));

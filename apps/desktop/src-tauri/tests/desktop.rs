@@ -33,6 +33,33 @@ fn request(root: PathBuf) -> Request {
         expected_sources: vec![],
     }
 }
+
+#[test]
+fn changed_source_selection_does_not_replace_previous_analysis() {
+    let (root, _state, mut controller) = setup();
+    controller.start(request(root.path().into())).unwrap();
+    finish(&mut controller);
+    let previous = controller.view(ViewOptions::default()).unwrap().scan_id;
+    let mut next = request(root.path().into());
+    next.expected_sources
+        .push(dh_runtime::paths::SourceSelection {
+            id: "replaced-source".into(),
+            path: root.path().into(),
+        });
+    controller.start(next).unwrap();
+    finish(&mut controller);
+    assert!(
+        controller
+            .status()
+            .error
+            .unwrap()
+            .contains("Selected source changed")
+    );
+    assert_eq!(
+        controller.view(ViewOptions::default()).unwrap().scan_id,
+        previous
+    );
+}
 fn finish(controller: &mut Controller) {
     let deadline = Instant::now() + Duration::from_secs(10);
     while controller.status().busy {

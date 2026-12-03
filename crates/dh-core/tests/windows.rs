@@ -3,6 +3,36 @@ use dh_core::*;
 use std::{ffi::OsString, fs, os::windows::ffi::OsStringExt, process::Command};
 
 #[test]
+fn long_native_paths_scan_and_roundtrip_without_truncation() {
+    let root = tempfile::tempdir().unwrap();
+    let mut directory = fs::canonicalize(root.path()).unwrap();
+    for _ in 0..12 {
+        directory.push("long-synthetic-directory");
+    }
+    fs::create_dir_all(&directory).unwrap();
+    let path = directory.join("copy.txt");
+    fs::write(&path, b"same").unwrap();
+    fs::write(root.path().join("original.txt"), b"same").unwrap();
+    let result = scan(
+        &ScanOptions::new(vec![root.path().into()]),
+        &ScanControl::default(),
+    )
+    .unwrap();
+    assert_eq!(result.total_files, 2);
+    assert_eq!(result.duplicate_groups.len(), 1);
+    let longest = result
+        .files
+        .iter()
+        .max_by_key(|f| f.path.raw.len())
+        .unwrap();
+    assert!(longest.path.raw.len() > 520);
+    assert_eq!(
+        fs::read(longest.path.to_path_buf().unwrap()).unwrap(),
+        b"same"
+    );
+}
+
+#[test]
 fn windows_native_utf16_names_keep_unpaired_surrogates_distinct() {
     let root = tempfile::tempdir().unwrap();
     for unit in [0xd800, 0xd801] {

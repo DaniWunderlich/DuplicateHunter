@@ -2,6 +2,14 @@
 set -euo pipefail
 mkdir -p "$HOME" /workspace/screenshots /workspace/native-data
 export DH_NATIVE_CLI=/opt/native-preview/bin/dphunt
+mkdir -p /workspace/bin
+cat > /workspace/bin/xdg-open <<'SH'
+#!/bin/sh
+# Record the adapter invocation without requiring a personal desktop/file manager.
+printf '%s\n' "$#" "$1" > /workspace/filemanager-args
+SH
+chmod 700 /workspace/bin/xdg-open
+export PATH="/workspace/bin:$PATH"
 python3 /opt/project/ci/native-preview.py
 # Deliberately outside the Docker fixture allowlist: the regular runtime is tested.
 export DH_NATIVE_APP=1

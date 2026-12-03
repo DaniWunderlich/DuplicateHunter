@@ -548,3 +548,19 @@ fn matches_glob(tokens: &[Token], value: &str) -> bool {
     }
     t == tokens.len()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn glob_escaping_unicode_and_invalid_trailing_escape() {
+        assert!(matches_glob(&parse_glob("*Ü?.txt").unwrap(), "abüx.txt"));
+        assert!(matches_glob(
+            &parse_glob(r"literal\*\?.txt").unwrap(),
+            "literal*?.txt"
+        ));
+        assert!(!matches_glob(&parse_glob("a?b").unwrap(), "ab"));
+        assert!(parse_glob("a\\").is_err());
+        assert!(!matches_glob(&parse_glob("*x").unwrap(), "abc"));
+    }
+}

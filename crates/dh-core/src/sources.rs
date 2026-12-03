@@ -282,3 +282,20 @@ fn identify(source: &mut Source, identity: &[u8]) {
 pub fn discover() -> io::Result<Vec<Source>> {
     Err(io::ErrorKind::Unsupported.into())
 }
+
+#[cfg(all(test, target_os = "linux"))]
+mod tests {
+    use super::*;
+    #[test]
+    fn mounts_preserve_escaped_and_native_paths_without_inventing_device_ids() {
+        let mounts = parse_mountinfo(b"1 0 8:1 / / rw - ext4 /dev/a rw\n2 1 0:2 / /proc rw - proc proc rw\n3 1 0:3 / /media/my\\040disk rw - cifs //nas/share rw\n4 1 0:4 / /media/\xff rw - ext4 /dev/b rw\nbad\n");
+        assert_eq!(mounts.len(), 3);
+        assert!(
+            mounts
+                .iter()
+                .any(|(s, _)| s.path.display == "/media/my disk" && s.kind == SourceKind::Network)
+        );
+        assert!(mounts.iter().any(|(s, _)| s.path.raw.ends_with(&[255])));
+        assert!(mounts.iter().all(|(s, _)| s.volume_identity.is_none()));
+    }
+}

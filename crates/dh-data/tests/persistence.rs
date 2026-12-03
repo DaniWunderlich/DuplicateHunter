@@ -15,6 +15,37 @@ fn sample(root: &std::path::Path) -> ScanResult {
 }
 
 #[test]
+fn legacy_database_load_is_readonly_and_migration_preserves_old_scans() {
+    let dir = tempfile::tempdir().unwrap();
+    let result = sample(&dir.path().join("source"));
+    let path = dir.path().join("legacy.sqlite");
+    Database::open(&path).unwrap().save(&result).unwrap();
+    let connection = Connection::open(&path).unwrap();
+    connection.execute_batch("ALTER TABLE scans DROP COLUMN settings_json; ALTER TABLE files DROP COLUMN storage_json; UPDATE scans SET schema_version=1; PRAGMA user_version=1;").unwrap();
+    drop(connection);
+    let before = fs::read(&path).unwrap();
+    let legacy = Database::read_only(&path)
+        .unwrap()
+        .load(None)
+        .unwrap()
+        .unwrap();
+    assert_eq!(legacy.schema_version, 1);
+    assert!(
+        legacy
+            .files
+            .iter()
+            .all(|f| f.storage.allocated_size.is_none())
+    );
+    assert_eq!(fs::read(&path).unwrap(), before);
+    let mut store = Database::open(&path).unwrap();
+    assert_eq!(store.load(None).unwrap(), Some(legacy));
+    let mut next = result.clone();
+    next.id.push_str("-next");
+    store.save(&next).unwrap();
+    assert_eq!(store.load(None).unwrap(), Some(next));
+}
+
+#[test]
 fn scan_roundtrips_through_normalised_tables_and_readonly_report() {
     let dir = tempfile::tempdir().unwrap();
     let result = sample(&dir.path().join("source"));

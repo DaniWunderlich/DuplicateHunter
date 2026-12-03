@@ -29,6 +29,16 @@ fn main() {
                     Ok(Value::Null)
                 }
                 "desktop_status" => wire(&controller.status()),
+                "mounted_sources" => wire(&dh_runtime::paths::sources().map_err(|e| e.to_string())?),
+                "explorer_columns" => {
+                    if !args["columns"].is_null() {
+                        let columns: dh_app::ExplorerColumns = serde_json::from_value(args["columns"].clone()).map_err(|e| e.to_string())?;
+                        dh_runtime::paths::save_explorer_columns(&columns).map_err(|e| e.to_string())?;
+                    }
+                    wire(&dh_runtime::paths::explorer_columns().map_err(|e| e.to_string())?)
+                }
+                "explorer_view" => wire(&controller.explorer(args["options"].clone())?),
+                "file_path_action" => Err("Path actions require the native application".into()),
                 "start_scan" => {
                     let request: Request = serde_json::from_value(args["request"].clone())
                         .map_err(|e| e.to_string())?;

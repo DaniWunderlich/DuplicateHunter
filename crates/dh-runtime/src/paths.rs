@@ -189,3 +189,33 @@ fn file_uri(path: &Path) -> String {
     }
     uri
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    #[cfg(unix)]
+    fn file_manager_uri_encodes_quotes_spaces_and_control_characters() {
+        assert_eq!(
+            file_uri(Path::new("/folder/a'b\n c.txt")),
+            "file:///folder/a%27b%0A%20c.txt"
+        );
+    }
+    #[test]
+    fn reused_mount_path_or_removed_source_requires_explicit_reselection() {
+        let directory = std::env::temp_dir();
+        let source = dh_core::sources::from_path(directory.clone(), SourceKind::Local, None);
+        let selection = SourceSelection {
+            id: source.id.clone(),
+            path: directory,
+        };
+        assert!(verify_current(&[&selection], std::slice::from_ref(&source)).is_ok());
+        let mut replacement = source.clone();
+        replacement.id.push_str("-other-device");
+        assert!(verify_current(&[&selection], &[replacement]).is_err());
+        let mut offline = source;
+        offline.available = false;
+        assert!(verify_current(&[&selection], &[offline]).is_err());
+        assert!(verify_current(&[&selection], &[]).is_err());
+    }
+}

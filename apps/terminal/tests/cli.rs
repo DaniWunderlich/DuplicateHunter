@@ -50,6 +50,96 @@ fn json(output: &Output) -> serde_json::Value {
 }
 
 #[test]
+fn inspect_filters_all_files_offline_and_keeps_saved_database_unchanged() {
+    let fixture = Fixture::new();
+    fs::write(fixture.root.path().join("unique.TXT"), vec![3; 100]).unwrap();
+    success(&fixture.scan("json", "de"));
+    let before = fs::read(fixture.db()).unwrap();
+    fs::remove_dir_all(fixture.root.path()).unwrap();
+    let output = fixture
+        .command()
+        .args([
+            "inspect",
+            "--view",
+            "search",
+            "--wildcard",
+            "uni?ue.*",
+            "--extension",
+            "txt",
+            "--min-size",
+            "100",
+            "--max-size",
+            "100",
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    success(&output);
+    let view = json(&output);
+    assert_eq!(view["match_count"], 1);
+    assert_eq!(view["matches"][0]["node"]["label"], "unique.TXT");
+    assert_eq!(view["largest"][0]["node"]["total_size"], 100);
+    assert_eq!(fs::read(fixture.db()).unwrap(), before);
+    let invalid = fixture
+        .command()
+        .args(["inspect", "--min-size", "9", "--max-size", "1"])
+        .output()
+        .unwrap();
+    assert_eq!(invalid.status.code(), Some(2));
+}
+
+#[test]
+fn scan_options_reduce_hashing_and_sources_do_not_create_database() {
+    let fixture = Fixture::new();
+    let sources = fixture
+        .command()
+        .args(["sources", "--format", "json"])
+        .output()
+        .unwrap();
+    success(&sources);
+    assert!(!fixture.db().exists());
+    assert!(
+        json(&sources)
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|s| s["volume_identity"].is_null())
+    );
+    let scan = fixture
+        .command()
+        .arg("scan")
+        .arg(fixture.root.path())
+        .args([
+            "--min-duplicate-size",
+            "5",
+            "--ignore-hardlinks",
+            "--format",
+            "json",
+        ])
+        .output()
+        .unwrap();
+    success(&scan);
+    assert_eq!(json(&scan)["stats"]["bytes_read"], 0);
+    assert_eq!(json(&scan)["total_bytes"], 8);
+    assert_eq!(json(&scan)["savings_complete"], false);
+}
+
+#[test]
+fn extension_statistics_never_emit_filename_control_characters() {
+    let fixture = Fixture::new();
+    fs::write(fixture.root.path().join("name.\u{1b}[31m"), b"safe").unwrap();
+    success(&fixture.scan("json", "de"));
+    let output = fixture
+        .command()
+        .args(["inspect", "--view", "extensions"])
+        .output()
+        .unwrap();
+    success(&output);
+    assert!(!output.stdout.contains(&27));
+}
+
+#[test]
 fn json_scan_and_new_process_report_are_identical() {
     let fixture = Fixture::new();
     let output = fixture.scan("json", "de");

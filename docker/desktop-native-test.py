@@ -127,8 +127,8 @@ try:
     execute('document.querySelector(".treemap g[role=button]").dispatchEvent(new MouseEvent("click",{bubbles:true}));')
     wait('return document.querySelectorAll(".treemap g[role=button]").length > 1')
     click('Duplikate in diesem Bereich')
-    wait('return document.querySelector("tbody button") !== null')
-    execute('document.querySelector("tbody button").click()')
+    wait('return document.querySelector(".groups-panel tbody button") !== null')
+    execute('document.querySelector(".groups-panel tbody button").click()')
     wait('return document.querySelector(".locations button") !== null')
     assert execute('return document.querySelector(".hash").textContent.length===64')
     execute('document.querySelector(".locations button").click()')
@@ -147,6 +147,31 @@ try:
         time.sleep(.05)
     else: raise AssertionError('Native saved-report load timed out')
     assert current['has_scan'] and current['error'] is None, current
+    explorer=invoke('explorer_view',{'options':{'query':{'search':'unique.dat','min_size':'0'}}})['value']
+    assert explorer['match_count']=='1', explorer
+    assert explorer['matches'][0]['node']['label']=='unique.dat'
+    assert sum(int(s['logical_bytes']) for s in explorer['by_type']) == int(explorer['directory']['node']['total_size'])
+    sources=invoke('mounted_sources',{})['value']
+    assert isinstance(sources,list) and sources, sources
+    columns={'allocated':True,'files':True,'directories':True,'share':False}
+    assert invoke('explorer_columns',{'columns':columns})=={'value':columns}
+    execute('const b=[...document.querySelectorAll(".sidebar nav button")].find(b=>b.textContent.includes("Speicherexplorer")); b.click();')
+    wait('return document.querySelector(".storage-page").offsetParent !== null && document.querySelector(".storage-page .metrics") !== null')
+    execute('[...document.querySelectorAll(".storage-tabs button")].find(b=>b.textContent.trim()==="Dateitypen").click()')
+    wait('return document.querySelectorAll(".statistics svg circle").length > 0')
+    execute('[...document.querySelectorAll(".statistics table button")].find(b=>b.textContent.trim()==="Dokumente").click()')
+    wait('return document.querySelector(".storage-table").textContent.includes("notes.md")')
+    (ARTIFACTS/'native-storage.png').write_bytes(base64.b64decode(request('GET',f'/session/{SESSION}/screenshot')))
+    if NATIVE_APP and os.name!='nt':
+        entry=explorer['matches'][0]['node']
+        assert invoke('file_path_action',{'fileId':entry['file_id'],'action':'copy'})=={'value':None}
+        copied=subprocess.check_output(['xclip','-selection','clipboard','-o'],timeout=5).decode('utf-8')
+        assert copied == entry['path']['display'], copied
+        assert invoke('file_path_action',{'fileId':entry['file_id'],'action':'show_parent'})=={'value':None}
+        arguments=pathlib.Path('/workspace/filemanager-args').read_text().splitlines()
+        assert arguments==['1',str(pathlib.Path(entry['path']['display']).parent)], arguments
+        print('PASS: native clipboard text and file-manager adapter arguments, no source modification')
+    print('PASS: native explorer IPC, general file search, type totals, sources and shared columns')
     if NATIVE_APP:
         # The ordinary CLI opens the exact report saved by the GUI.
         report=json.loads(subprocess.check_output([os.environ['DH_NATIVE_CLI'],'--format','json','report']))
