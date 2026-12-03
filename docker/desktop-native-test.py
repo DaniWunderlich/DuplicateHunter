@@ -10,9 +10,12 @@ FORBIDDEN=os.environ.get('WINDIR','/home')
 NATIVE_APP=os.environ.get('DH_NATIVE_APP')=='1'
 SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}}
 if os.name=='nt':
-    SESSION_CAPABILITIES['capabilities']['alwaysMatch']['tauri:options']['webviewOptions']={
-        'additionalBrowserArguments':['--enable-logging','--log-file='+str(pathlib.Path(os.environ['DH_WINDOWS_ROOT'])/'webview2.log')]
-    }
+    # Attach to the real, explicitly launched hosted app. This also preserves
+    # its guarded environment and exposes startup errors before WebDriver.
+    SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{
+        'browserName':'webview2','ms:edgeChromium':True,
+        'ms:edgeOptions':{'debuggerAddress':os.environ['DH_NATIVE_DEBUGGER']}
+    }}}
 def request(method, path, data=None):
     body = None if data is None else json.dumps(data).encode()
     req=urllib.request.Request(BASE+path, data=body, method=method, headers={'Content-Type':'application/json'})
