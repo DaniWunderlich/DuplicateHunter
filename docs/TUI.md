@@ -86,3 +86,9 @@ Ein Terminal-Guard stellt Raw-Modus, sichtbaren Cursor und Hauptbildschirm auch 
 Am 22. November 2026 erfolgreich geprüft: 105 Rust-Tests (21 gemeinsame Analyse, 20 Engine, 9 SQLite, 12 Layout, 24 CLI, 19 TUI), Formatierung, Clippy ohne Warnungen und alle fünf Pseudoterminal-Fälle. Die erzeugten 100 × 30-Textframes für Treemap und Duplikatliste wurden gesichtet: Verzeichnisse, Gruppen, Fundorte, Details mit umgebrochenem Hash und Bedienhinweise sind sichtbar. Docker-Inspect bestätigt unveränderte Isolation; die Testcontainer wurden entfernt.
 
 Der abschließende Quellstand dieses Terminal-Slices wurde nach einer Störung des Cargo-Paketindexes offline auf Basis des zuvor gebauten Entwicklungsimages mit denselben gesperrten Abhängigkeiten neu kompiliert und anschließend mit `scripts/test.ps1 -SkipBuild` vollständig geprüft. Ein erstmaliger Image-Build benötigt weiterhin Downloads. Die zusätzliche Desktop-Abnahme ist inzwischen in [DESKTOP.md](DESKTOP.md) dokumentiert; native Windows-Terminaltests und bildschirmbezogene Plattformunterschiede bleiben offen.
+
+## Ergänzung E01–E06 vom 3. Dezember 2026
+
+`v` öffnet den Speicherexplorer, `b` den aufklappbaren Baum, `g` die größten Dateien, `u` die allgemeine Dateisuche und `t`/`y` Typ-/Altersstatistiken. `s` öffnet die explizite Quellenwahl, Leertaste wählt, F2 übernimmt ins Scanformular. Dieses enthält jetzt Ausschlüsse, Hash-Mindestgröße und Hardlink-Alias-Option. In Exploreransichten sortieren `o`/`a`, `p` schaltet die gemeinsam gespeicherten Zusatzspalten und `+` erhöht das Ergebnislimit. F1-Hilfe ist mit Bild auf/ab scrollbar. Vorhandene Duplikatfilter und Tastaturabläufe bleiben erhalten.
+
+Bedienung, Datenvertrag und Grenzen: [Speicherexplorer E01–E06](STORAGE_EXPLORER.md). Aktuelle Nachweise: [ACCEPTANCE.md](ACCEPTANCE.md).

@@ -64,3 +64,9 @@ Ergänzung vom 23. November 2026: Die Linux-Abnahme umfasst inzwischen 117 Rust-
 - [Tauri: Events](https://v2.tauri.app/develop/calling-frontend/)
 - [Tauri: WebDriver manuell einrichten](https://v2.tauri.app/develop/tests/webdriver/manual-setup/)
 - [Playwright: Docker](https://playwright.dev/docs/docker)
+
+## Ergänzung E01–E06 vom 3. Dezember 2026
+
+Die zusätzliche Ansicht **Speicherexplorer** bietet Baum, Verzeichnisliste, größte Dateien, allgemeine Dateisuche sowie Typ-/Endungs-/Altersstatistiken mit Drill-down. Das Scanformular ergänzt Quellenwahl, Ausschlüsse, Hash-Mindestgröße und Hardlink-Alias-Option. Dateizeilen bieten native Pfadaktionen. Die gemeinsame Explorer-Logik liegt in Rust; Spaltenpräferenzen werden in eigener geschützter SQLite-Ablage mit CLI/TUI geteilt. Die mobile Navigation berücksichtigt jetzt fünf Ansichten.
+
+Bedienung, Datenvertrag und Grenzen: [Speicherexplorer E01–E06](STORAGE_EXPLORER.md). Aktuelle Nachweise: [ACCEPTANCE.md](ACCEPTANCE.md).

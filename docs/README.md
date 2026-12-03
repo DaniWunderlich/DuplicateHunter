@@ -5,6 +5,7 @@
 - [Entwicklungsplan](IMPLEMENTATION_PLAN.md) – Reihenfolge, Entscheidungen und Abnahmekriterien
 - [Featureabgleich zur TreeSize-Ideensammlung](FEATURE_AUDIT.md) – jede Idee mit Codebefund, Umsetzungsgrad und verbleibender Lücke, Stand 3. Dezember 2026
 - [Erweiterungsplan in Slices](FEATURE_ROADMAP.md) – priorisierte V2-Erweiterungen, Bereinigungsplanung, getrennte V3-Ausführung und optionale Ideen
+- [Speicherexplorer E01–E06](STORAGE_EXPLORER.md) – Quellenwahl, belegte Bytes, Scanoptionen, Baum/Rangliste, Statistiken und allgemeine Dateisuche
 - [Lokale Entwicklung](DEVELOPMENT.md) – Docker-Sandbox, Werkzeuge und Grenzen
 - [Engine, CLI und Persistenz](SCANNING.md) – Datenmodell, Aufrufe, Exit-Codes und Prüfgrenzen
 - [Gemeinsame Analyse und Treemap](ANALYSIS.md) – Filtersemantik, Navigation, View-Modelle und Layout
@@ -16,4 +17,4 @@
 
 Die vorhandenen Ausgangsdokumente bleiben unverändert unter `doc/`. Neue Entwicklungsdokumentation liegt gemäß Spezifikation unter `docs/`.
 
-Der Featureabgleich ist ein statischer Abgleich des aktuellen Codes und vorhandener Tests, kein neuer Testlauf. Die ursprüngliche V1-Abnahme bleibt verbindlich; Vorschläge für einen umfassenderen Storage Analyzer sind im Erweiterungsplan als geplante Arbeit gekennzeichnet.
+Der ursprüngliche statische Featureabgleich wurde nach der Umsetzung und Linux-Prüfung von E01–E06 aktualisiert. Die Windows-/V1-Abnahme bleibt auf Nutzerwunsch offen; weitere Erweiterungen sind im Slice-Plan als geplante Arbeit gekennzeichnet.

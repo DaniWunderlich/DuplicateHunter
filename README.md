@@ -18,7 +18,7 @@ Der Befehl baut das Image, prüft Werkzeuge und Isolation und entfernt seinen Te
 
 Docker legt Images und Build-Cache in seinem eigenen Speicher ab. Die Anwendung erhält keinen Zugriff auf persönliche Host-Dateien.
 
-CLI/TUI einschließlich 110 Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
+CLI/TUI einschließlich Rust-Tests, fünf Pseudoterminal-Prüfungen, Formatierung und Clippy prüfen:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 Die GUI läuft dabei auf einer virtuellen Anzeige im Container. Erzeugte Screenshots werden optional nach `.tmp/desktop-screenshots/` kopiert, ohne Host-Mount für die Anwendung. Architektur und Bedienung: [Desktop-GUI](docs/DESKTOP.md).
 
-Zuletzt dokumentierter Prüflauf vom 23. November 2026: 120 Rust-Tests, acht Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration bestanden. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
+Prüflauf vom 3. Dezember 2026: 141 Rust-Tests, zwölf Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration bestanden. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
 
 Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
 
@@ -68,7 +68,7 @@ Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview`
 
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
 
-Die TreeSize-/DH-Ideensammlung ist mit Stand 3. Dezember 2026 gegen den Code abgeglichen: [Featurestatus und Lücken](docs/FEATURE_AUDIT.md), [priorisierter Slice-Plan](docs/FEATURE_ROADMAP.md). Speicherstatistiken, allgemeine Dateisuche, Scanvergleich und zusätzliche Exporte sind geplante Erweiterungen; V1 bleibt read-only.
+Die TreeSize-/DH-Ideensammlung ist mit Stand 3. Dezember 2026 gegen den Code abgeglichen: [Featurestatus und Lücken](docs/FEATURE_AUDIT.md), [priorisierter Slice-Plan](docs/FEATURE_ROADMAP.md). E01–E06 sind umgesetzt: Quellenübersicht, optionale Blockbelegung, Scanoptionen, Speicherexplorer, Statistiken und allgemeine Dateisuche über `dphunt inspect`. [Bedienung und Grenzen](docs/STORAGE_EXPLORER.md). Scanvergleich und zusätzliche Exportformate folgen später; die Anwendung bleibt read-only.
 
 ## Lizenz
 

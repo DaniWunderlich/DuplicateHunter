@@ -1,6 +1,6 @@
 # Erweiterungsplan in vertikalen Slices
 
-Stand: 3. Dezember 2026. Grundlage: [Featureabgleich](FEATURE_AUDIT.md), [Vision](../doc/VISION.md), [SPEC 0.1](../doc/SPEC.md) und [bisheriger Implementierungsplan](IMPLEMENTATION_PLAN.md). Alle E-/O-Slices sind **geplant, noch nicht umgesetzt**. Die Planung ist keine Freigabe zur Ausführung schreibender Bereinigung, Veröffentlichung oder externer CI.
+Stand: 3. Dezember 2026. Grundlage: [Featureabgleich](FEATURE_AUDIT.md), [Vision](../doc/VISION.md), [SPEC 0.1](../doc/SPEC.md) und [bisheriger Implementierungsplan](IMPLEMENTATION_PLAN.md). **E01–E06 sind im Code umgesetzt und unter Linux isoliert geprüft. E07–E22 und O01–O06 bleiben geplant.** Bedienung und Grenzen: [Speicherexplorer](STORAGE_EXPLORER.md). Schreibende Bereinigung, Veröffentlichung und externe CI sind weiterhin nicht freigegeben.
 
 ## Rahmen und Priorisierung
 
@@ -11,7 +11,7 @@ Die fünf vorgeschlagenen Produktsäulen werden schrittweise abgedeckt: Storage 
 | Etappe | Slices | Ergebnis |
 |---|---|---|
 | V1 abschließen | bestehender Slice 5 | Verifizierte Windows-/Linux-Basis; fehlende Umgebung separat klären. |
-| V2, erste Empfehlung | E01 → E02 → E03 → E04 → E05 → E06 | Quellen auswählen, Speicher korrekt einordnen, Speicherfresser und beliebige Dateien finden. |
+| V2, E01–E06 umgesetzt | E01 → E02 → E03 → E04 → E05 → E06 | Quellen auswählen, Speicher korrekt einordnen, Speicherfresser und beliebige Dateien finden. |
 | V2, Suche/Bedienung | E07 → E08; E09/E10 | Datums-/Attributsuche, Profile, Live-Analyse und gemessene Leistung. |
 | V2, Historie/Reports | E11 → E12 → E13; E14 → E15 | Offline-Historie, Deltas, weiterverwendbare Exporte. |
 | V2, wiederholte Analyse | E16 → E17 → E18; E19 | Cache, Änderungsverfolgung, geplante Scans, zusätzliche Duplikatansichten/Katalog. |
@@ -20,6 +20,8 @@ Die fünf vorgeschlagenen Produktsäulen werden schrittweise abgedeckt: Storage 
 | Optional | O01–O06 | Plattform-Spezialfälle, Remote-Quellen und zusätzliche Ausgabe-/Dateioperationen. |
 
 Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Die jeweiligen Voraussetzungen stehen pro Slice. Erweiterungen können isoliert in Linux-Docker vorbereitet werden, solange eine Windows-Testumgebung fehlt; dadurch wird Slice 5 nicht automatisch abgeschlossen.
+
+Ausführungsentscheidung vom 3. Dezember: Der Nutzer hat E01–E06 zur lokalen Umsetzung freigegeben und anschließend ausdrücklich „Vorerst lokal weiterarbeiten; Windows-Abnahme offen lassen“ gewählt. Daher wurden diese lesenden Erweiterungen vorgezogen; native Windows-Ausführung, echte USB-/NAS-Abnahme und der unabhängige Plattformberichtvergleich bleiben offen.
 
 ## Gemeinsame Definition of Done
 
@@ -40,6 +42,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 
 ## E01 – Quellenübersicht und native Pfadaktionen
 
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
+
 **Nutzwert:** Eingehängte lokale/externe/Netzwerkquellen finden und Ergebnisse im Dateimanager lokalisieren. Voraussetzung: bestehende native Buildvariante; kann getrennt von E02 entwickelt werden.
 
 **Lieferumfang:** Gemeinsames Volume-/Mount-Modell mit stabiler Identität soweit verfügbar, Typ, Erreichbarkeit und optionaler Kapazität; explizite Mehrfachauswahl statt automatischem Scan. CLI-Quellenliste, GUI-Auswahl und TUI-Auswahl. Pfad kopieren und Datei/Elternordner im OS-Dateimanager anzeigen; keine ungefragte Inhaltsausführung. Offline-Snapshots bleiben ohne angeschlossene Quelle bedienbar.
@@ -47,6 +51,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 **Abnahme:** Synthetische Quellenadapter, fehlende Berechtigungen, Entfernen einer Quelle und unbekannte Volume-IDs; negative Verwechslung eines Geräts bei erneut vergebenem Laufwerksbuchstaben. Native lange Pfade >260 Zeichen, Unicode und UNC-/Mount-Verhalten in isolierten Plattformumgebungen prüfen. Tatsächliche USB-/NAS-Tests separat ausweisen, falls kein entsprechendes Testziel verfügbar ist. Deckt S01/S02/S05/S06/S12 und C01–C03 ab.
 
 ## E02 – Logische Größe und Blockbelegung
+
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
 
 **Nutzwert:** Dateigrößen von belegtem Speicher unterscheiden. Voraussetzung: vorhandene Plattformadapter; Volume-Zuordnung aus E01 verwenden, soweit vorhanden.
 
@@ -56,6 +62,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 
 ## E03 – Benutzerdefinierte Scanoptionen
 
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
+
 **Nutzwert:** Unnötiges Scannen/Hashing gezielt vermeiden. Voraussetzung: vorhandene Scanpipeline.
 
 **Lieferumfang:** Frei wählbare Verzeichnis-Ausschlüsse in allen drei Oberflächen. Semantik und wirksame Optionen im Snapshot speichern. Mindestgröße für die **Duplikatprüfung** vor dem Hashing anwenden, aber weiterhin alle nicht ausgeschlossenen Dateien für Speicherstatistiken erfassen. Option für Hardlink-Aliase in Kandidaten/Ergebnisdarstellung; mindestens eine repräsentative Identität erhalten und Aliase nachvollziehbar lassen. Interne State-Ausschlüsse bleiben wirksam.
@@ -63,6 +71,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 **Abnahme:** Ausschlüsse komponentenweise statt bloßer Präfix, überlappende Wurzeln, Ausschluss der Wurzel, null Byte und Größen-Grenzwerte. Hash-Lesezähler belegen übersprungene Kandidaten. Unterschied zwischen Scanumfang, Hashumfang und nachträglichem Gruppenfilter sichtbar. Deckt S10, D08/D09 ab.
 
 ## E04 – Speicherexplorer und größte Dateien
+
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
 
 **Nutzwert:** Auch einzelne große Dateien und Verzeichnisse unabhängig von Duplikaten untersuchen. Voraussetzungen: bestehender Index; E02 für optionale physische Spalten.
 
@@ -72,6 +82,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 
 ## E05 – Dateityp- und Altersstatistiken
 
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
+
 **Nutzwert:** Medien, Archive, Images und alte Datenbestände erkennen. Voraussetzungen: E04; zunächst gespeichertes Änderungsdatum, später zusätzliche Zeitfelder aus E07.
 
 **Lieferumfang:** Gemeinsame Aggregationen nach Endung/Kategorie und definierten Altersklassen, je Anzahl, logischen/optional allokierten Bytes und Anteil. Tabellen und Balken in CLI/TUI, Balken-/Kreisdiagramme in GUI mit gleichwertigen Zahlen. Kategorien „Sonstige“, „ohne Endung“ und „Zeit unbekannt“ explizit. Vom Segment zur allgemeinen Dateiliste navigieren, sobald E06 integriert ist.
@@ -79,6 +91,8 @@ Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Di
 **Abnahme:** Kategorien partitionieren den Bestand ohne Doppelzählung; Summe entspricht dem gewählten Scanbereich. Fester Auswertungszeitpunkt, klare inklusive/exklusive Altersgrenzen und Erhalt dieses Zeitpunkts im Export. Leere/ungültige Zeitwerte und alte Snapshots sind nachvollziehbar. Deckt V09–V12 ab.
 
 ## E06 – Allgemeine Dateisuche
+
+**Status:** Implementiert; isolierte Linux-Nachweise und verbleibende Plattformgrenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md) und [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
 
 **Nutzwert:** Alle erfassten Dateien durchsuchen, auch ohne Duplikate. Voraussetzung: bestehender Index; E04 für Listen-/Reveal-Anbindung.
 

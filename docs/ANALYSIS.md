@@ -1,6 +1,6 @@
 # Gemeinsame Analyse und Treemap – Slice 2
 
-Codeabgleich: 3. Dezember 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. GUI und TUI verwenden inzwischen dieselben View-Modelle und das gemeinsame Layout. Historische Linux-Prüfnachweise siehe [V1-Abnahme](ACCEPTANCE.md); native Windows-Abnahme bleibt offen. Dieser Dokumentationsabgleich ist kein neuer Testlauf.
+Codeabgleich: 3. Dezember 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. GUI und TUI verwenden inzwischen dieselben View-Modelle und das gemeinsame Layout. Historische Linux-Prüfnachweise siehe [V1-Abnahme](ACCEPTANCE.md); native Windows-Abnahme bleibt offen. E01–E06 wurden anschließend umgesetzt und am selben Tag isoliert unter Linux geprüft.
 
 ## Ausprobieren
 
@@ -48,9 +48,9 @@ Gleichstände werden anhand der stabilen Gruppen-ID aufgelöst. Eine passende Gr
 
 Filter beeinflussen die Duplikatliste. Die Treemap zeigt weiterhin den vollständigen ausgewählten Verzeichnisbereich; ihre Flächenwerte werden nicht heimlich durch einen Text- oder Endungsfilter verändert.
 
-Diese Filter bilden noch keine allgemeine Dateisuche: einzigartige Dateien werden dadurch nicht als Trefferliste durchsucht. Wildcards, Regex, Maximalgröße, Datums-/Attributfilter, OR-Ausdrücke und gespeicherte Suchprofile fehlen. `min_size` begrenzt nur fertige Gruppen, nicht die beim Scan gelesenen Kandidaten. Geplant in [E03 und E06–E08](FEATURE_ROADMAP.md).
+Diese Gruppenfilter bleiben unabhängig von der neuen allgemeinen `FileQuery`: [E06](STORAGE_EXPLORER.md) durchsucht alle erfassten Dateien und ergänzt Wildcards, Maximalgröße sowie Leerdatei-/Leerordnersuche. Regex, Datums-/Attributintervalle, OR-Ausdrücke und Suchprofile bleiben E07/E08. `DuplicateQuery.min_size` begrenzt weiterhin fertige Gruppen; die neue Scanoption `min_duplicate_size` wirkt dagegen vor dem Hashing.
 
-Die Hierarchie liegt vollständig als Index vor; die Oberflächen zeigen navigierbare Kinder und Breadcrumbs, noch keinen aufklappbaren Verzeichnisbaum. Prozentangaben in der Treemap bezeichnen Duplikatanteile, keine Belegung relativ zum Elternverzeichnis. Größenranglisten aller Dateien, Unterverzeichniszähler, Dateityp-/Altersstatistiken und belegte Blöcke sind offen ([E02, E04 und E05](FEATURE_ROADMAP.md)). `RevealFile` navigiert innerhalb der Analyse; eine OS-Dateimanageraktion ist noch nicht angebunden (E01).
+Die bisherige Treemap behält logische Gewichte und Duplikatanteile als Farbe. Der neue [Speicherexplorer](STORAGE_EXPLORER.md) ergänzt Baum, sortierbare Kindliste, globale Dateirangliste, Unterverzeichniszähler, optionale Blockbelegung und Dateityp-/Altersstatistiken. Größenanteile beziehen sich dort auf den Bereich beziehungsweise im Baum auf das Elternverzeichnis. `RevealFile` bleibt interne Navigation; separate native Pfadaktionen öffnen den Dateimanager oder kopieren den verlustfrei aufgelösten Dateipfad.
 
 ## Hierarchie, Kennzahlen und IDs
 

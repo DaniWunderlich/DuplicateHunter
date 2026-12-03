@@ -1,6 +1,6 @@
 # Engine, CLI und Persistenz – Slice 1
 
-Codeabgleich: 3. Dezember 2026; historische Testnachweise siehe [V1-Abnahme](ACCEPTANCE.md). Engine, CLI und Persistenz sind implementiert und unter Linux im Container geprüft; GUI und TUI nutzen inzwischen dieselbe Basis. Native Windows-Abnahme bleibt offen. Dieser Dokumentationsabgleich ist kein erneuter Testlauf.
+Codeabgleich: 3. Dezember 2026; historische Testnachweise siehe [V1-Abnahme](ACCEPTANCE.md). Engine, CLI und Persistenz sind implementiert und unter Linux im Container geprüft; GUI und TUI nutzen inzwischen dieselbe Basis. Native Windows-Abnahme bleibt offen. E01–E06 wurden anschließend umgesetzt und am selben Tag isoliert unter Linux geprüft.
 
 Der bestehende Scan-/Report-Vertrag bleibt erhalten. Seit Slice 2 bietet `report --analysis` zusätzlich [gemeinsame Filter, Navigation und Treemap-View-Modelle](ANALYSIS.md), ohne Quelldateien erneut zu öffnen.
 
@@ -81,7 +81,7 @@ Unter Linux verwendet der Dateiadapter [`openat2`](https://man7.org/linux/man-pa
 
 ## Kennzahlen und Datenformat
 
-Die Verzeichniserfassung erfolgt sequenziell mit WalkDir, das Hashing parallel über Rayon. `ScanOptions.excluded_paths` wird für interne Anwendungsdaten verwendet; frei konfigurierbare Benutzer-Ausschlüsse sind noch nicht an CLI/GUI/TUI angebunden. Ein Mindestgrößenfilter existiert nur nachträglich in der Gruppenanalyse, nicht vor dem Hashing. Live-Ereignisse liefern Fortschritt, noch keine laufend aktualisierte Ergebnisanalyse. Geplante Ergänzungen: [E03, E09 und E10](FEATURE_ROADMAP.md).
+Die Verzeichniserfassung erfolgt sequenziell mit WalkDir, das Hashing parallel über Rayon. [E03](STORAGE_EXPLORER.md) ergänzt Benutzer-Ausschlüsse, Hash-Mindestgröße und optionale Hardlink-Alias-Unterdrückung in CLI/GUI/TUI. Die wirksamen Optionen werden im Ergebnis-Schema 2 gespeichert. Live-Ereignisse liefern weiterhin Fortschritt; eine laufend aktualisierte Analyse und parallele Traversierung bleiben E09/E10.
 
 - `total_files`: erfasste reguläre Dateipfade, einschließlich als unlesbar markierter Einträge.
 - `total_bytes`: logische Summe ihrer erfassten Größen; Hardlink-Pfade bleiben dabei Fundorte. Kein Wert tatsächlich allokierter Blöcke.
@@ -96,15 +96,17 @@ Byte-Summen und Multiplikationen verwenden geprüfte u64-Arithmetik. Ein Überla
 
 `NativePath` enthält lesbares `display`, `encoding` und verlustfreie `raw`-Bytes. Unix-Dateinamen werden als native Bytes, Windows-Namen als UTF-16LE gespeichert. `display` darf wegen möglicher Ersetzungszeichen nicht als Identität oder zum Dateiöffnen verwendet werden. Zeitangaben sind vorzeichenbehaftete Dezimalwerte in Nanosekunden seit der Unix-Epoche.
 
-Dateistatus: `unique_size` ohne Hashbedarf, `partial_only` nach Vorfilter ohne Vollhashbedarf, `verified` nach vollständigem Hash, `unreadable`, `changed` oder `cancelled`. `verified` bedeutet nicht zwingend Mitgliedschaft in einer Duplikatgruppe. `discovered` ist ein Zwischenstatus.
+Dateistatus: `unique_size` ohne Hashbedarf, `partial_only` nach Vorfilter ohne Vollhashbedarf, `verified` nach vollständigem Hash, `unreadable`, `changed` oder `cancelled`. Neu: `below_minimum` unterhalb der Hash-Mindestgröße und `hardlink_alias` bei ausdrücklich ausgelassenen Alias-Fundorten. `verified` bedeutet nicht zwingend Mitgliedschaft in einer Duplikatgruppe. `discovered` ist ein Zwischenstatus.
 
 ## SQLite
 
-Migration: `crates/dh-data/migrations/0001_initial.sql`, `PRAGMA user_version = 1`, eigene Application-ID. Tabellen: `scans`, `roots`, `directories`, `files`, `duplicate_groups`, `group_files`, `scan_errors`. Fremdschlüssel sichern Gruppenmitgliedschaften; eine fehlgeschlagene Transaktion hinterlässt keine halben Scan-Ergebnisse. Unbekannte neuere Schemas und fremde Datenbanken werden abgewiesen.
+Migrationen: `0001_initial.sql` und `0002_storage_settings.sql`, `PRAGMA user_version = 2`, eigene Application-ID. Tabellen: `scans`, `roots`, `directories`, `files`, `duplicate_groups`, `group_files`, `scan_errors` und `preferences`. Neue Metadaten/Optionen sind versioniert; Schema-1-Reports bleiben ohne schreibende Migration lesbar. Fremdschlüssel sichern Gruppenmitgliedschaften; eine fehlgeschlagene Transaktion hinterlässt keine halben Scan-Ergebnisse. Unbekannte neuere Schemas und fremde Datenbanken werden abgewiesen.
 
 `report` öffnet die Datenbank ausschließlich lesend und erzeugt keine fehlende Datenbank. Ohne ID lädt es den zuletzt eingefügten Scan. Ein Scanlauf wird einschließlich Teilergebnis-/Abbruchstatus vollständig gespeichert und identisch rekonstruiert. Der Scanner beginnt keine Datenbanktransaktion während des Hashens.
 
 SQLite-Speicherung ist kein Scanvergleich, Hash-Cache oder portabler SQLite-Export. Die GUI lädt bisher nur den letzten Scan; Core, CLI und TUI unterstützen auch eine Scan-ID. JSON-Reports enthalten die vollständige erfasste Dateiliste; CSV, HTML und ein dedizierter Datei-/Exportdialog fehlen. Einzelheiten und Planung stehen im [Featureabgleich](FEATURE_AUDIT.md) und [Erweiterungsplan](FEATURE_ROADMAP.md).
+
+`dphunt sources` und `dphunt inspect` ergänzen Quellenübersicht, Explorer, Statistiken und allgemeine Dateisuche. Der neue Explorer liest ausschließlich den gespeicherten Scan und verwendet eigene präzise View-Modelle. Aufrufe, JSON-Vertrag, Block-/Hardlink-Semantik und Grenzen: [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md).
 
 ## Verifikation und Grenzen
 

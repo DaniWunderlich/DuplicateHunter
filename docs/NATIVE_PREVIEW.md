@@ -72,3 +72,11 @@ Die exportierte GUI aus PowerShell über WSLg starten:
 ```powershell
 wsl -d Ubuntu -- /mnt/c/Develop/WIP/Duplicate-Hunter/.tmp/native-preview/linux/duplicate-hunter-desktop
 ```
+
+## Ergänzung E01–E06 vom 3. Dezember 2026
+
+Die aktualisierte Linux-Vorabversion enthält Quellenübersicht, Blockbelegung, neue Scanoptionen, Speicherexplorer, Statistiken und allgemeine Dateisuche. Für native Pfadaktionen benötigt Linux einen Dateimanager, `xdg-utils` und je nach Sitzung `xclip` oder `wl-clipboard`; gezielte Dateiauswahl verwendet optional `gdbus`/FileManager1 mit Elternordner-Fallback. Diese Werkzeuge wurden ausschließlich im Docker-Testimage ergänzt, nicht in der persönlichen WSL-Installation. Die native Windows-Abnahme bleibt auf Nutzerwunsch offen.
+
+Die aktuellen geprüften Linux-Binaries sind erneut nach `.tmp/native-preview/linux` exportiert; `SHA256SUMS.txt` gehört zu diesem Stand. Die vorherigen Dateien liegen separat unter `.tmp/native-preview/linux-before-e01-e06-*`, das bisherige Image bleibt mit entsprechendem Backup-Tag erhalten. Die dokumentierten Startpfade bleiben gleich; auf dem Host wurde die Anwendung bei dieser Prüfung nicht gestartet.
+
+Bedienung, Datenvertrag und Grenzen: [Speicherexplorer E01–E06](STORAGE_EXPLORER.md). Aktuelle Nachweise: [ACCEPTANCE.md](ACCEPTANCE.md).

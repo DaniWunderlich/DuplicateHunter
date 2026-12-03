@@ -18,7 +18,7 @@ This builds the image, checks tools and isolation, and removes its test containe
 
 Docker stores images and build cache in its own storage. The application receives no access to personal host files.
 
-Check the CLI/TUI, 110 Rust tests, five pseudoterminal checks, formatting and Clippy:
+Check the CLI/TUI, Rust tests, five pseudoterminal checks, formatting and Clippy:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test.ps1
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
 
-Last documented test run, 23 November 2026: 120 Rust tests, eight browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration passed. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
+Test run, 3 December 2026: 141 Rust tests, twelve browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration passed. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
 
 Scan synthetic demo files and load the saved report in English in the same container:
 
@@ -68,7 +68,7 @@ Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application 
 
 [Project documentation and implementation plan](docs/README.md) (German)
 
-The TreeSize/DH ideas were checked against the code on 3 December 2026: [feature status and gaps](docs/FEATURE_AUDIT.md), [prioritised slice plan](docs/FEATURE_ROADMAP.md) (German). Storage statistics, general file search, scan comparisons and additional exports are planned extensions; V1 remains read-only.
+The TreeSize/DH ideas were checked against the code on 3 December 2026: [feature status and gaps](docs/FEATURE_AUDIT.md), [prioritised slice plan](docs/FEATURE_ROADMAP.md) (German). E01–E06 are implemented: source discovery, optional allocated sizes, scan options, a storage explorer, statistics and general file search through `dphunt inspect`. [Usage and limitations](docs/STORAGE_EXPLORER.md) (German). Scan comparisons and additional export formats are planned; the application remains read-only.
 
 ## Licence
 
