@@ -1,4 +1,5 @@
 mod analysis;
+mod storage;
 use dphunt::{sandbox, tui, ui};
 
 use clap::{Arg, ArgAction, Command, error::ErrorKind};
@@ -60,6 +61,7 @@ fn command(language: Language) -> Command {
         .subcommand_required(true)
         .subcommand(
             base("tui")
+                .args(storage::scan_arguments(language))
                 .about(text(
                     language,
                     "Interaktive Terminaloberfläche öffnen",
@@ -168,6 +170,7 @@ fn command(language: Language) -> Command {
         )
         .subcommand(
             base("scan")
+                .args(storage::scan_arguments(language))
                 .about(text(
                     language,
                     if dh_runtime::native::enabled() {
@@ -234,7 +237,15 @@ fn command(language: Language) -> Command {
                     "Scan ID; defaults to the most recently saved scan",
                 ))),
         );
-    clean_help(command)
+    clean_help(
+        command
+            .subcommand(storage::command(language))
+            .subcommand(base("sources").about(text(
+                language,
+                "Eingehängte Quellen auflisten",
+                "List mounted sources",
+            ))),
+    )
 }
 
 fn clean_help(command: Command) -> Command {
@@ -297,6 +308,20 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
         .is_some_and(|f| f == "json");
     let quiet = matches.get_flag("quiet");
     let (subcommand, options) = matches.subcommand().expect("required command");
+    if subcommand == "sources" {
+        return storage::write_sources(language, json);
+    }
+    let user_excluded_paths = if matches!(subcommand, "scan" | "tui") {
+        match storage::exclusions(options, language) {
+            Ok(paths) => paths,
+            Err(error) => {
+                eprintln!("{error}");
+                return Ok(2);
+            }
+        }
+    } else {
+        Vec::new()
+    };
     if subcommand == "tui" {
         if json {
             eprintln!(
@@ -332,6 +357,12 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
                         .get_one::<u16>("max-open-files")
                         .expect("default file limit"),
                 ),
+                excluded_paths: user_excluded_paths,
+                min_duplicate_size: *options
+                    .get_one::<u64>("min-duplicate-size")
+                    .expect("default minimum"),
+                ignore_hardlink_aliases: options.get_flag("ignore-hardlinks"),
+                expected_sources: vec![],
             },
             language,
             options.get_flag("no-color"),
@@ -339,7 +370,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
             auto_scan,
         );
     }
-    if subcommand == "report" {
+    if subcommand == "report" || subcommand == "inspect" {
         let database = sandbox::database_path(database, false, language)?;
         if !database.exists() {
             eprintln!(
@@ -373,7 +404,32 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
             );
             return Ok(3);
         };
-        if options.get_flag("analysis") {
+        if subcommand == "inspect" {
+            if let Err(error) = storage::inspect(&result, options, language, json) {
+                if matches!(
+                    error.downcast_ref::<dh_app::AnalysisError>(),
+                    Some(
+                        dh_app::AnalysisError::InvalidFilter
+                            | dh_app::AnalysisError::UnknownNode
+                            | dh_app::AnalysisError::NotDirectory
+                    )
+                ) || error
+                    .downcast_ref::<io::Error>()
+                    .is_some_and(|e| e.kind() == io::ErrorKind::InvalidInput)
+                {
+                    eprintln!(
+                        "{}",
+                        text(
+                            language,
+                            "Ungültige Explorer- oder Suchoptionen. Hilfe: dphunt inspect --help",
+                            "Invalid explorer or search options. Help: dphunt inspect --help"
+                        )
+                    );
+                    return Ok(2);
+                }
+                return Err(error);
+            }
+        } else if options.get_flag("analysis") {
             match analysis::build(&result, options) {
                 Ok(view) => ui::write_analysis(&view, language, json)?,
                 Err(
@@ -436,14 +492,20 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
     let result = match scan(
         &ScanOptions {
             roots,
-            excluded_paths: sandbox::scan_exclusions()?,
+            excluded_paths: sandbox::scan_exclusions()?
+                .into_iter()
+                .chain(user_excluded_paths)
+                .collect(),
+            min_duplicate_size: *options
+                .get_one::<u64>("min-duplicate-size")
+                .expect("default minimum"),
+            ignore_hardlink_aliases: options.get_flag("ignore-hardlinks"),
             workers: usize::from(*options.get_one::<u16>("workers").expect("default workers")),
             max_open_files: usize::from(
                 *options
                     .get_one::<u16>("max-open-files")
                     .expect("default file limit"),
             ),
-            ..ScanOptions::new(Vec::new())
         },
         &control,
     ) {

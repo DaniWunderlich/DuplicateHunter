@@ -294,3 +294,23 @@ pub fn write_analysis(
         output => output,
     }
 }
+
+pub fn storage_label(language: Language, key: &str) -> &str {
+    match key {
+        "videos" => text(language, "Videos", "Videos"),
+        "archives" => text(language, "Archive", "Archives"),
+        "images" => text(language, "Bilder", "Images"),
+        "audio" => "Audio",
+        "documents" => text(language, "Dokumente", "Documents"),
+        "disk_images" => text(language, "Datenträgerabbilder", "Disk images"),
+        "other" => text(language, "Sonstige", "Other"),
+        "no_extension" => text(language, "Ohne Endung", "No extension"),
+        "future" => text(language, "Zukünftiges Datum", "Future date"),
+        "days_0_30" => "0–30 d",
+        "days_30_365" => "30–365 d",
+        "years_1_3" => text(language, "365–1095 Tage", "365–1095 days"),
+        "years_3_plus" => text(language, "Ab 1095 Tagen", "1095 days and older"),
+        "unknown" => text(language, "Unbekannt", "Unknown"),
+        _ => key,
+    }
+}

@@ -18,6 +18,14 @@ pub struct Request {
     pub workers: usize,
     pub max_open_files: usize,
     pub language: Language,
+    #[serde(default)]
+    pub excluded_paths: Vec<PathBuf>,
+    #[serde(default, deserialize_with = "decimal_u64")]
+    pub min_duplicate_size: u64,
+    #[serde(default)]
+    pub ignore_hardlink_aliases: bool,
+    #[serde(default)]
+    pub expected_sources: Vec<dh_runtime::paths::SourceSelection>,
 }
 
 #[derive(Clone, Serialize)]
@@ -72,6 +80,10 @@ impl Controller {
     pub fn start(&mut self, request: Request) -> Result<(), String> {
         self.available(request.language)?;
         sandbox::validate_roots(&request.roots, request.language).map_err(|e| e.to_string())?;
+        if !request.excluded_paths.is_empty() {
+            sandbox::validate_roots(&request.excluded_paths, request.language)
+                .map_err(|e| e.to_string())?;
+        }
         if !(1..=64).contains(&request.workers) || !(1..=256).contains(&request.max_open_files) {
             return Err(text(
                 request.language,
@@ -87,6 +99,10 @@ impl Controller {
                     database: self.database.clone(),
                     workers: request.workers,
                     max_open_files: request.max_open_files,
+                    excluded_paths: request.excluded_paths,
+                    min_duplicate_size: request.min_duplicate_size,
+                    ignore_hardlink_aliases: request.ignore_hardlink_aliases,
+                    expected_sources: request.expected_sources,
                 }),
                 request.language,
             )
@@ -200,6 +216,34 @@ impl Controller {
             .cloned()
             .collect())
     }
+    pub fn explorer(&self, mut options: Value) -> Result<dh_app::ExplorerView, String> {
+        // The wire represents u64 values as decimal strings; small UI limits stay numbers.
+        if let Some(query) = options.get_mut("query") {
+            parse_integer(query, "min_size")?;
+            if !query.get("max_size").is_none_or(Value::is_null) {
+                parse_integer(query, "max_size")?;
+            }
+        }
+        let options: dh_app::ExplorerOptions =
+            serde_json::from_value(options).map_err(|e| e.to_string())?;
+        self.session
+            .as_ref()
+            .ok_or("No scan loaded")?
+            .index()
+            .explorer(options)
+            .map_err(|e| e.to_string())
+    }
+    pub fn file_path(&self, id: u64) -> Result<std::path::PathBuf, String> {
+        self.session
+            .as_ref()
+            .ok_or("No scan loaded")?
+            .index()
+            .file(id)
+            .ok_or("Unknown file")?
+            .path
+            .to_path_buf()
+            .map_err(|e| e.to_string())
+    }
     pub fn update(
         &mut self,
         mut change: Value,
@@ -240,6 +284,14 @@ fn parse_integer(value: &mut Value, field: &str) -> Result<(), String> {
         *number = Value::from(parsed);
     }
     Ok(())
+}
+
+fn decimal_u64<'de, D: serde::Deserializer<'de>>(deserializer: D) -> Result<u64, D::Error> {
+    let value = Value::deserialize(deserializer)?;
+    value
+        .as_u64()
+        .or_else(|| value.as_str().and_then(|s| s.parse().ok()))
+        .ok_or_else(|| serde::de::Error::custom("Expected unsigned decimal integer"))
 }
 
 /// JavaScript must never round native u64 identifiers or byte counts.

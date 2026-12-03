@@ -30,6 +30,10 @@ fn config(root: &Path) -> TuiConfig {
         database: "/workspace/state/tui-tests.sqlite".into(),
         workers: 2,
         max_open_files: 2,
+        excluded_paths: vec![],
+        min_duplicate_size: 0,
+        ignore_hardlink_aliases: false,
+        expected_sources: vec![],
     }
 }
 fn fixture() -> (tempfile::TempDir, TuiApp) {
@@ -199,6 +203,9 @@ fn scan_form_multiple_roots_and_worker_limits_are_checked_before_start() {
         "/opt/fixtures\n/workspace/fixtures/second".into(),
         "0".into(),
         "2".into(),
+        String::new(),
+        "0".into(),
+        "false".into(),
     ];
     assert!(matches!(app.handle_key(key(KeyCode::F(2))), Effect::None));
     assert!(app.editor.as_ref().unwrap().error.is_some());

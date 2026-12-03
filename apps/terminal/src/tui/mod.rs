@@ -3,6 +3,7 @@ mod editor;
 mod model;
 mod render;
 mod runtime;
+mod storage;
 mod worker;
 
 pub use editor::{Editor, EditorKind};

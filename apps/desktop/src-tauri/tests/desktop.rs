@@ -27,6 +27,10 @@ fn request(root: PathBuf) -> Request {
         workers: 2,
         max_open_files: 2,
         language: Language::De,
+        excluded_paths: vec![],
+        min_duplicate_size: 0,
+        ignore_hardlink_aliases: false,
+        expected_sources: vec![],
     }
 }
 fn finish(controller: &mut Controller) {

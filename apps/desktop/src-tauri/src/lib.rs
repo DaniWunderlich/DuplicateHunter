@@ -9,6 +9,59 @@ use tauri::{Emitter, Manager};
 type Shared = Arc<Mutex<Controller>>;
 
 #[tauri::command]
+async fn explorer_columns(
+    columns: Option<dh_app::ExplorerColumns>,
+) -> Result<dh_app::ExplorerColumns, String> {
+    tauri::async_runtime::spawn_blocking(move || {
+        if let Some(columns) = columns {
+            dh_runtime::paths::save_explorer_columns(&columns).map_err(|e| e.to_string())?;
+        }
+        dh_runtime::paths::explorer_columns().map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn mounted_sources() -> Result<serde_json::Value, String> {
+    tauri::async_runtime::spawn_blocking(|| {
+        dh_runtime::paths::sources()
+            .map_err(|e| e.to_string())
+            .and_then(|sources| service::wire(&sources))
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
+async fn explorer_view(
+    state: tauri::State<'_, Shared>,
+    options: serde_json::Value,
+) -> Result<serde_json::Value, String> {
+    access(state.inner().clone(), move |c| {
+        c.explorer(options).and_then(|view| service::wire(&view))
+    })
+    .await
+}
+
+#[tauri::command]
+async fn file_path_action(
+    state: tauri::State<'_, Shared>,
+    file_id: String,
+    action: dh_runtime::paths::PathAction,
+) -> Result<(), String> {
+    let path = access(state.inner().clone(), move |c| {
+        c.file_path(file_id.parse().map_err(|_| "Invalid file ID")?)
+    })
+    .await?;
+    tauri::async_runtime::spawn_blocking(move || {
+        dh_runtime::paths::act(&path, action).map_err(|e| e.to_string())
+    })
+    .await
+    .map_err(|e| e.to_string())?
+}
+
+#[tauri::command]
 fn desktop_environment() -> serde_json::Value {
     serde_json::json!({"default_roots": dh_runtime::sandbox::default_roots(),
         "native": dh_runtime::native::enabled(), "database": desktop_database()})
@@ -132,6 +185,10 @@ pub fn run() {
     builder
         .manage(state.clone())
         .invoke_handler(tauri::generate_handler![
+            explorer_columns,
+            mounted_sources,
+            explorer_view,
+            file_path_action,
             desktop_environment,
             choose_scan_directories,
             desktop_status,

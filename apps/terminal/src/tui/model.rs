@@ -43,6 +43,7 @@ pub struct TuiApp {
     pub progress: Option<Progress>,
     pub quitting: bool,
     pub mode: VisualisationMode,
+    pub storage: super::storage::StorageState,
     pending: Option<LayoutTarget>,
 }
 
@@ -69,6 +70,7 @@ impl TuiApp {
             progress: None,
             quitting: false,
             mode: VisualisationMode::Storage,
+            storage: super::storage::StorageState::default(),
             pending: None,
         }
     }
@@ -224,6 +226,7 @@ impl TuiApp {
         );
         self.choices = choices;
         self.view = Some(view);
+        self.rebuild_storage()?;
         Ok(())
     }
     pub fn selected_file(&self) -> Option<&FileEntry> {
@@ -272,6 +275,9 @@ impl TuiApp {
                 }
                 EditResult::Apply => return self.apply_editor(),
             }
+        }
+        if self.storage_key(key) {
+            return Effect::None;
         }
         match key.code {
             KeyCode::Char('q') => Effect::Quit,
@@ -466,7 +472,7 @@ impl TuiApp {
             self.location = 0;
         }
     }
-    fn open_editor(&mut self, kind: EditorKind) {
+    pub(super) fn open_editor(&mut self, kind: EditorKind) {
         let query = self
             .session
             .as_ref()
@@ -497,6 +503,14 @@ impl TuiApp {
                         .join("\n"),
                     self.config.workers.to_string(),
                     self.config.max_open_files.to_string(),
+                    self.config
+                        .excluded_paths
+                        .iter()
+                        .map(|p| p.to_string_lossy())
+                        .collect::<Vec<_>>()
+                        .join("\n"),
+                    self.config.min_duplicate_size.to_string(),
+                    self.config.ignore_hardlink_aliases.to_string(),
                 ]
             }
             EditorKind::Filters => vec![
@@ -509,6 +523,20 @@ impl TuiApp {
             ],
             EditorKind::Search => vec![query.search],
             EditorKind::Help => vec![],
+            EditorKind::Files => {
+                let q = &self.storage.options.query;
+                vec![
+                    q.search.clone(),
+                    q.extension
+                        .clone()
+                        .map_or_else(String::new, |s| if s.is_empty() { "-".into() } else { s }),
+                    q.wildcard.clone().unwrap_or_default(),
+                    q.min_size.to_string(),
+                    q.max_size.map(|n| n.to_string()).unwrap_or_default(),
+                    q.empty_files.to_string(),
+                    q.empty_directories.to_string(),
+                ]
+            }
         };
         self.editor = Some(Editor::new(kind, values));
     }
@@ -536,6 +564,9 @@ impl TuiApp {
             )
             .to_owned()
         };
+        if editor.values.len() != editor.labels(self.language).len() {
+            return Err(invalid());
+        }
         if editor.kind == EditorKind::Scan {
             let roots: Vec<_> = editor.values[0]
                 .lines()
@@ -548,10 +579,55 @@ impl TuiApp {
             if !(1..=64).contains(&workers) || !(1..=256).contains(&max_open_files) {
                 return Err(invalid());
             }
+            let excluded_paths: Vec<_> = editor.values[3]
+                .lines()
+                .filter(|s| !s.is_empty())
+                .map(PathBuf::from)
+                .collect();
+            if !excluded_paths.is_empty() {
+                crate::sandbox::validate_roots(&excluded_paths, self.language)
+                    .map_err(|e| e.to_string())?;
+            }
+            let min_duplicate_size = editor.values[4].parse().map_err(|_| invalid())?;
+            let ignore_hardlink_aliases = editor.values[5].parse().map_err(|_| invalid())?;
             self.config.roots = roots;
             self.config.workers = workers;
             self.config.max_open_files = max_open_files;
+            self.config.excluded_paths = excluded_paths;
+            self.config.min_duplicate_size = min_duplicate_size;
+            self.config.ignore_hardlink_aliases = ignore_hardlink_aliases;
             return Ok(Effect::StartScan(self.config.clone()));
+        }
+        if editor.kind == EditorKind::Files {
+            let mut options = self.storage.options.clone();
+            options.query = FileQuery {
+                search: editor.values[0].clone(),
+                extension: match editor.values[1].as_str() {
+                    "" => None,
+                    "-" => Some(String::new()),
+                    value => Some(value.into()),
+                },
+                wildcard: (!editor.values[2].is_empty()).then(|| editor.values[2].clone()),
+                min_size: editor.values[3].parse().map_err(|_| invalid())?,
+                max_size: if editor.values[4].is_empty() {
+                    None
+                } else {
+                    Some(editor.values[4].parse().map_err(|_| invalid())?)
+                },
+                empty_files: editor.values[5].parse().map_err(|_| invalid())?,
+                empty_directories: editor.values[6].parse().map_err(|_| invalid())?,
+                ..options.query.clone()
+            };
+            self.session
+                .as_ref()
+                .ok_or_else(invalid)?
+                .index()
+                .explorer(options.clone())
+                .map_err(|_| invalid())?;
+            self.storage.options = options;
+            self.storage.page = Some(super::storage::StoragePage::Search);
+            self.storage.cursor = 0;
+            return Ok(Effect::None);
         }
         let session = self.session.as_mut().ok_or_else(invalid)?;
         let mut query = session.query().clone();

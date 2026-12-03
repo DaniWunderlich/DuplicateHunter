@@ -7,6 +7,7 @@ pub enum EditorKind {
     Filters,
     Search,
     Help,
+    Files,
 }
 
 #[derive(Clone, Debug)]
@@ -42,6 +43,7 @@ impl Editor {
             EditorKind::Filters => text(language, "Filter", "Filters"),
             EditorKind::Search => text(language, "Suche", "Search"),
             EditorKind::Help => text(language, "Hilfe", "Help"),
+            EditorKind::Files => text(language, "Alle Dateien suchen", "Search all files"),
         }
     }
     pub fn labels(&self, language: Language) -> Vec<&'static str> {
@@ -57,6 +59,21 @@ impl Editor {
                     language,
                     "Gleichzeitige Hash-Dateien (1–256)",
                     "Concurrent hash files (1–256)",
+                ),
+                text(
+                    language,
+                    "Ausschlüsse (ein Pfad pro Zeile)",
+                    "Exclusions (one path per line)",
+                ),
+                text(
+                    language,
+                    "Hash-Mindestgröße (Bytes)",
+                    "Hashing minimum (bytes)",
+                ),
+                text(
+                    language,
+                    "Hardlink-Aliase auslassen (true/false)",
+                    "Ignore hardlink aliases (true/false)",
                 ),
             ],
             EditorKind::Filters => vec![
@@ -75,6 +92,35 @@ impl Editor {
             ],
             EditorKind::Search => vec![text(language, "Suchtext", "Search text")],
             EditorKind::Help => vec![],
+            EditorKind::Files => vec![
+                text(language, "Name oder Pfad", "Name or path"),
+                text(
+                    language,
+                    "Endung (leer: alle; -: ohne)",
+                    "Extension (blank: all; -: none)",
+                ),
+                text(
+                    language,
+                    "Wildcard (Name; * und ?, Backslash maskiert)",
+                    "Wildcard (name; * and ?, backslash escapes)",
+                ),
+                text(language, "Mindestgröße (Bytes)", "Minimum size (bytes)"),
+                text(
+                    language,
+                    "Maximalgröße (leer: unbegrenzt)",
+                    "Maximum size (blank: unlimited)",
+                ),
+                text(
+                    language,
+                    "Leere Dateien (true/false)",
+                    "Empty files (true/false)",
+                ),
+                text(
+                    language,
+                    "Leere Verzeichnisse (true/false)",
+                    "Empty directories (true/false)",
+                ),
+            ],
         }
     }
     pub fn key(&mut self, key: KeyEvent) -> EditResult {
@@ -82,6 +128,14 @@ impl Editor {
             return EditResult::Cancel;
         }
         if self.kind == EditorKind::Help {
+            match key.code {
+                KeyCode::PageDown => self.cursor = self.cursor.saturating_add(5),
+                KeyCode::PageUp => self.cursor = self.cursor.saturating_sub(5),
+                KeyCode::Down => self.cursor = self.cursor.saturating_add(1),
+                KeyCode::Up => self.cursor = self.cursor.saturating_sub(1),
+                KeyCode::Home => self.cursor = 0,
+                _ => {}
+            }
             return if matches!(
                 key.code,
                 KeyCode::Char('q') | KeyCode::F(1) | KeyCode::Char('?')
@@ -96,7 +150,9 @@ impl Editor {
         {
             return EditResult::Apply;
         }
-        if key.code == KeyCode::Enter && !(self.kind == EditorKind::Scan && self.active == 0) {
+        if key.code == KeyCode::Enter
+            && !(self.kind == EditorKind::Scan && matches!(self.active, 0 | 3))
+        {
             return EditResult::Apply;
         }
         match key.code {
@@ -139,7 +195,10 @@ impl Editor {
         EditResult::Continue
     }
     pub fn insert(&mut self, text: &str) {
-        let multiline = self.kind == EditorKind::Scan && self.active == 0;
+        if self.kind == EditorKind::Help || self.values.get(self.active).is_none() {
+            return;
+        }
+        let multiline = self.kind == EditorKind::Scan && matches!(self.active, 0 | 3);
         let remaining = 32768_usize.saturating_sub(self.values[self.active].len());
         let text: String = text
             .chars()

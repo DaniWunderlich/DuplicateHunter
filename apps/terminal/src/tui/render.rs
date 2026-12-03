@@ -46,7 +46,9 @@ pub fn draw(frame: &mut Frame<'_>, app: &TuiApp) {
             Constraint::Length(4),
         ])
         .split(area);
-    let view_name = if app.pane() == ViewKind::Treemap {
+    let view_name = if app.storage.page.is_some() {
+        text(app.language, "Speicherexplorer", "Storage explorer")
+    } else if app.pane() == ViewKind::Treemap {
         "Treemap"
     } else {
         text(app.language, "Duplikate", "Duplicates")
@@ -122,7 +124,9 @@ pub fn draw(frame: &mut Frame<'_>, app: &TuiApp) {
         ))),
         rows[0],
     );
-    if app.view.is_none() {
+    if app.storage.page.is_some() {
+        super::storage::draw(frame, app, rows[1]);
+    } else if app.view.is_none() {
         frame.render_widget(Paragraph::new(text(app.language, "n: Scanverzeichnisse eingeben\nr: erneut scannen\nF1: alle Tasten\nScanquellen werden ausschließlich gelesen.", "n: enter scan directories\nr: rescan\nF1: all keys\nScan sources are read only.")).block(Block::bordered().title(text(app.language, "Start", "Start"))).wrap(Wrap { trim: false }), rows[1]);
     } else if app.show_details {
         details(frame, app, rows[1]);
@@ -146,19 +150,22 @@ pub fn draw(frame: &mut Frame<'_>, app: &TuiApp) {
             )
         })
         .unwrap_or_default();
-    let filter = app
-        .view
-        .as_ref()
-        .map(|v| {
-            format!(
-                "{}={} | min={} B | ext={} | {sort}",
-                text(app.language, "Suche", "Search"),
-                ui::safe(&v.query.search),
-                v.query.min_size,
-                ui::safe(v.query.extension.as_deref().unwrap_or("*"))
-            )
-        })
-        .unwrap_or_default();
+    let filter = if app.storage.page.is_some() {
+        text(app.language,"v: Explorer | b: Baum | g: größte | u: Dateisuche | s: Quellen | t/y: Typ/Alter | p: Spalten | +: mehr | c/x: Pfad","v: explorer | b: tree | g: largest | u: file search | s: sources | t/y: type/age | p: columns | +: more | c/x: path").into()
+    } else {
+        app.view
+            .as_ref()
+            .map(|v| {
+                format!(
+                    "{}={} | min={} B | ext={} | {sort}",
+                    text(app.language, "Suche", "Search"),
+                    ui::safe(&v.query.search),
+                    v.query.min_size,
+                    ui::safe(v.query.extension.as_deref().unwrap_or("*"))
+                )
+            })
+            .unwrap_or_default()
+    };
     let notice = if app.quitting {
         text(
             app.language,
@@ -423,7 +430,7 @@ fn details(frame: &mut Frame<'_>, app: &TuiApp, area: Rect) {
     );
 }
 
-fn list(
+pub(super) fn list(
     frame: &mut Frame<'_>,
     items: Vec<String>,
     selected: usize,
@@ -484,8 +491,8 @@ fn editor(frame: &mut Frame<'_>, app: &TuiApp, area: Rect) {
     frame.render_widget(Clear, popup);
     let content = if editor.kind == EditorKind::Help {
         text(app.language,
-            "Pfeile: Rechteck/Liste auswählen | l: Listenfokus\nEnter: Verzeichnis/Weitere/Gruppe öffnen; Fundort in Treemap zeigen\nBackspace: Elternverzeichnis | Tab: Ansicht wechseln\nd: Duplikate der Auswahl | /: Suche | f: Filter\no: Größe/Kopien/Einsparpotenzial | a: Sortierrichtung\nm: Speicher/Duplikate/Dateianzahl | e: Scanfehler | i: Details groß\nBild↑/Bild↓: Details scrollen | n: neuer Scan | r: erneut scannen\nEsc/Ctrl+C: laufenden Scan abbrechen | q: beenden\nFormulare: Tab/Shift+Tab Feld, Enter übernehmen (Scanpfade: neue Zeile)\nCtrl+S oder F2: übernehmen | Esc: Entwurf verwerfen\nScanquellen werden ausschließlich gelesen.",
-            "Arrows: select rectangle/list | l: list focus\nEnter: open directory/Other/group; reveal location in treemap\nBackspace: parent directory | Tab: switch view\nd: duplicates of selection | /: search | f: filters\no: size/copies/savings | a: sort direction\nm: storage/duplicates/file count | e: scan errors | i: full details\nPgUp/PgDn: scroll details | n: new scan | r: rescan\nEsc/Ctrl+C: cancel active scan | q: quit\nForms: Tab/Shift+Tab field, Enter apply (scan paths: newline)\nCtrl+S or F2: apply | Esc: discard draft\nScan sources are read only.").into()
+            "Pfeile: Rechteck/Liste auswählen | l: Listenfokus\nEnter: Verzeichnis/Weitere/Gruppe öffnen; Fundort in Treemap zeigen\nBackspace: Elternverzeichnis | Tab: Ansicht wechseln\nd: Duplikate der Auswahl | /: Suche | f: Filter\no: Größe/Kopien/Einsparpotenzial | a: Sortierrichtung\nm: Speicher/Duplikate/Dateianzahl | e: Scanfehler | i: Details groß\nBild↑/Bild↓: Details scrollen | n: neuer Scan | r: erneut scannen\nEsc/Ctrl+C: laufenden Scan abbrechen | q: beenden\nFormulare: Tab/Shift+Tab Feld, Enter übernehmen (Scanpfade: neue Zeile)\nCtrl+S oder F2: übernehmen | Esc: Entwurf verwerfen\nv: Explorer | b: Baum | g: größte Dateien | u: alle Dateien suchen\ns: Quellen (Leertaste/F2) | t: Dateitypen | y: Alter\nExplorer: o/a sortieren | p: Spalten | +: mehr Treffer | Esc: zurück\nc: Pfad kopieren | x/X: Dateimanager/Elternordner\nScanquellen werden ausschließlich gelesen.",
+            "Arrows: select rectangle/list | l: list focus\nEnter: open directory/Other/group; reveal location in treemap\nBackspace: parent directory | Tab: switch view\nd: duplicates of selection | /: search | f: filters\no: size/copies/savings | a: sort direction\nm: storage/duplicates/file count | e: scan errors | i: full details\nPgUp/PgDn: scroll details | n: new scan | r: rescan\nEsc/Ctrl+C: cancel active scan | q: quit\nForms: Tab/Shift+Tab field, Enter apply (scan paths: newline)\nCtrl+S or F2: apply | Esc: discard draft\nv: explorer | b: tree | g: largest files | u: search all files\ns: sources (space/F2) | t: types | y: age\nExplorer: o/a sort | p: columns | +: more results | Esc: back\nc: copy path | x/X: file manager/parent folder\nScan sources are read only.").into()
     } else {
         let labels = editor.labels(app.language);
         let mut lines = Vec::new();
@@ -534,7 +541,7 @@ fn editor(frame: &mut Frame<'_>, app: &TuiApp, area: Rect) {
             .saturating_sub(usize::from(popup.height.saturating_sub(2)) / 2)
             .min(usize::from(u16::MAX)) as u16
     } else {
-        0
+        editor.cursor.min(usize::from(u16::MAX)) as u16
     };
     frame.render_widget(
         Paragraph::new(content)
@@ -563,7 +570,15 @@ fn file_status(app: &TuiApp, status: dh_core::FileStatus) -> &'static str {
         FileStatus::Unreadable => text(app.language, "Nicht lesbar", "Unreadable"),
         FileStatus::Changed => text(app.language, "Verändert", "Changed"),
         FileStatus::Cancelled => text(app.language, "Abgebrochen", "Cancelled"),
-        FileStatus::BelowMinimum => text(app.language, "Unter Hash-Mindestgröße", "Below hashing minimum"),
-        FileStatus::HardlinkAlias => text(app.language, "Hardlink-Fundort ausgelassen", "Hardlink alias omitted"),
+        FileStatus::BelowMinimum => text(
+            app.language,
+            "Unter Hash-Mindestgröße",
+            "Below hashing minimum",
+        ),
+        FileStatus::HardlinkAlias => text(
+            app.language,
+            "Hardlink-Fundort ausgelassen",
+            "Hardlink alias omitted",
+        ),
     }
 }

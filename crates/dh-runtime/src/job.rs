@@ -20,6 +20,10 @@ pub struct TaskConfig {
     pub database: PathBuf,
     pub workers: usize,
     pub max_open_files: usize,
+    pub excluded_paths: Vec<PathBuf>,
+    pub min_duplicate_size: u64,
+    pub ignore_hardlink_aliases: bool,
+    pub expected_sources: Vec<crate::paths::SourceSelection>,
 }
 
 #[derive(Clone, Debug)]
@@ -160,6 +164,10 @@ fn execute(
         }
         Task::Scan(config) => {
             sandbox::validate_roots(&config.roots, language)?;
+            crate::paths::verify_sources(&config.expected_sources, &config.roots)?;
+            if !config.excluded_paths.is_empty() {
+                sandbox::validate_roots(&config.excluded_paths, language)?;
+            }
             if !(1..=64).contains(&config.workers) || !(1..=256).contains(&config.max_open_files) {
                 return Err(text(
                     language,
@@ -174,8 +182,12 @@ fn execute(
                     roots: config.roots,
                     workers: config.workers,
                     max_open_files: config.max_open_files,
-                    excluded_paths: sandbox::scan_exclusions()?,
-                    ..ScanOptions::new(Vec::new())
+                    excluded_paths: sandbox::scan_exclusions()?
+                        .into_iter()
+                        .chain(config.excluded_paths)
+                        .collect(),
+                    min_duplicate_size: config.min_duplicate_size,
+                    ignore_hardlink_aliases: config.ignore_hardlink_aliases,
                 },
                 token,
             )?;
