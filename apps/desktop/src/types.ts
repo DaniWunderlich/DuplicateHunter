@@ -1,9 +1,9 @@
 export type Language = 'de' | 'en';
 export type Mode = 'storage' | 'duplicates' | 'files';
-export type Page = 'scan' | 'treemap' | 'duplicates' | 'settings';
+export type Page = 'scan' | 'treemap' | 'duplicates' | 'explorer' | 'settings';
 export type NativePath = { display: string };
-export type FileEntry = { id: string; path: NativePath; name: NativePath; size: string; status: string; full_hash: string | null; filesystem_identity: {volume: string; index: string} | null };
-export type TreeNode = { id: string; label: string; kind: 'root' | 'directory' | 'file'; file_id: string | null; total_size: string; file_count: string; duplicate_bytes: string; path: NativePath | null };
+export type FileEntry = { id: string; path: NativePath; name: NativePath; size: string; storage?: {allocated_size: string | null; sparse: boolean | null; compressed: boolean | null}; status: string; full_hash: string | null; filesystem_identity: {volume: string; index: string} | null };
+export type TreeNode = { id: string; parent_id?: string | null; children?: string[]; label: string; kind: 'root' | 'directory' | 'file'; file_id: string | null; total_size: string; file_count: string; duplicate_bytes: string; path: NativePath | null };
 export type Target = {kind: 'node'; id: string} | {kind: 'other'; member_ids: string[]};
 export type Rectangle = {target: Target; x: number; y: number; width: number; height: number; weight: string; duplicate_ratio: number};
 export type Query = { search: string; min_size: string; extension: string | null; sort: 'savings' | 'size' | 'copies'; ascending: boolean };
@@ -22,3 +22,10 @@ export type Analysis = {
 export type Status = {busy: boolean; revision: string; has_scan: boolean; error: string | null; progress: null | {stage: string; event: null | {phase: string; files_seen: string; bytes_read: string}}};
 export type Options = {mode: Mode; layout: {width: number; height: number; min_area: number}};
 export type Bridge = {invoke<T>(command: string, args?: Record<string, unknown>): Promise<T>; subscribe(callback: (status: Status) => void): Promise<() => void>; test: boolean};
+export type Source = {id: string; path: NativePath; input_path: string | null; kind: string; filesystem: string | null; volume_identity: string | null; available: boolean; capacity: string | null; free_bytes: string | null};
+export type Allocation = {known_bytes: string; complete: boolean};
+export type ExplorerEntry = {node: TreeNode; directory_count: string; allocation: Allocation; share: number};
+export type FileQuery = {search: string; extension: string | null; wildcard: string | null; min_size: string; max_size: string | null; empty_files: boolean; empty_directories: boolean; category: string | null; age: string | null};
+export type ExplorerOptions = {directory_id: string; sort: 'name' | 'size' | 'allocated' | 'files' | 'directories'; ascending: boolean; limit: number; query: FileQuery; as_of: string | null};
+export type Statistic = {key: string; file_count: string; logical_bytes: string; allocation: Allocation};
+export type ExplorerView = {scan_id: string; scan_status: string; settings: {excluded_paths: NativePath[]; min_duplicate_size: string; ignore_hardlink_aliases: boolean}; as_of: string; options: ExplorerOptions; directory: ExplorerEntry; tree: ExplorerEntry[]; children: ExplorerEntry[]; largest: ExplorerEntry[]; matches: ExplorerEntry[]; match_count: string; by_type: Statistic[]; by_extension: Statistic[]; by_age: Statistic[]};

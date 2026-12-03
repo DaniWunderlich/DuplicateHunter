@@ -1,6 +1,6 @@
 import type { Language } from './types';
 const de = {
-  tagline: 'Dateien verstehen. Duplikate erkennen.', scan: 'Scan', treemap: 'Treemap', duplicates: 'Duplikate', settings: 'Einstellungen',
+  tagline: 'Dateien verstehen. Duplikate erkennen.', scan: 'Scan', treemap: 'Treemap', duplicates: 'Duplikate', explorer: 'Speicherexplorer', below_minimum: 'Unter Hash-Mindestgröße', hardlink_alias: 'Hardlink-Fundort ausgelassen', settings: 'Einstellungen',
   local: 'Lokal. Nur lesend.', scanTitle: 'Ein klarer Blick auf deine Dateien.', scanIntro: 'Wähle Verzeichnisse und finde identische Inhalte – unabhängig von Namen und Speicherort.',
   roots: 'Scanverzeichnisse', rootsHint: 'Ein vollständiger Pfad pro Zeile. Zunächst sind ausschließlich künstliche Container-Testdaten zugelassen.',
   nativeRootsHint: 'Ein vollständiger Pfad pro Zeile. Eigene Anwendungsdaten werden vom Scan ausgeschlossen.', chooseDirectories: 'Ordner hinzufügen', choosing: 'Ordnerauswahl geöffnet', database: 'Gespeicherte Reports',
@@ -30,7 +30,7 @@ const de = {
 };
 type Messages = typeof de;
 const en: Messages = {
-  tagline: 'Understand files. Find duplicates.', scan: 'Scan', treemap: 'Treemap', duplicates: 'Duplicates', settings: 'Settings',
+  tagline: 'Understand files. Find duplicates.', scan: 'Scan', treemap: 'Treemap', duplicates: 'Duplicates', explorer: 'Storage explorer', below_minimum: 'Below hashing minimum', hardlink_alias: 'Hardlink alias omitted', settings: 'Settings',
   local: 'Local. Read only.', scanTitle: 'A clearer view of your files.', scanIntro: 'Choose directories and find identical content, regardless of names or locations.',
   roots: 'Scan directories', rootsHint: 'One absolute path per line. Only synthetic container fixtures are currently permitted.',
   nativeRootsHint: 'One absolute path per line. Application data is excluded from scans.', chooseDirectories: 'Add folders', choosing: 'Choosing folders', database: 'Saved reports',
