@@ -2,6 +2,14 @@
 
 [English](README.en.md)
 
+[![Tests bestanden auf aa852c5](https://img.shields.io/badge/Tests%20%28aa852c5%29-bestanden-2ea44f)](https://github.com/DaniWunderlich/DuplicateHunter/actions/runs/47169641507)
+[![Rust](https://img.shields.io/badge/Rust-2024-000000?logo=rust&logoColor=white)](Cargo.toml)
+[![TypeScript](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](apps/desktop/package.json)
+[![Tauri](https://img.shields.io/badge/Tauri-2-24C8D8?logo=tauri&logoColor=white)](apps/desktop/src-tauri/Cargo.toml)
+[![React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](apps/desktop/package.json)
+[![Plattformen: Windows und Linux](https://img.shields.io/badge/Plattformen-Windows%20%7C%20Linux-0078D4)](docs/ACCEPTANCE.md)
+[![Sprachen: Deutsch und Englisch](https://img.shields.io/badge/Sprachen-DE%20%7C%20EN-4B5563)](docs/DESKTOP.md)
+
 Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien für Windows und Linux. Eine gemeinsame Rust-Engine versorgt Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`). Automatisierte Anwendungsprüfungen laufen isoliert unter Linux in Docker und nativ auf kurzlebigen Windows-VMs.
 
 **Stand:** Rust-Engine, CLI, Terminal-TUI und Desktop-GUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. GUI und TUI bieten Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die GUI ergänzt Hell/Dunkel und Ressourceneinstellungen. V1 liest gescannte Dateien ausschließlich.
