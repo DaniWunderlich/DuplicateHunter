@@ -4,13 +4,13 @@ Stand: 3. Dezember 2026. Grundlage: [Featureabgleich](FEATURE_AUDIT.md), [Vision
 
 ## Rahmen und Priorisierung
 
-Die bestehenden Slices 0–4 und die native Vorabversion werden nicht neu implementiert. **Slice 5 – native Windows-/Linux-Abnahme** bleibt der offene V1-Meilenstein. Danach folgen lesende V2-Erweiterungen. V3 umfasst getrennt freizugebende Dateioperationen. Die ursprüngliche V1-Definition of Done wird durch die Ideensammlung nicht erweitert.
+Die bestehenden Slices 0–4 und die native Vorabversion werden nicht neu implementiert. **Slice 5 – native Windows-/Linux-Abnahme** ist innerhalb der synthetischen Testgrenzen automatisiert abgeschlossen; [Laufnachweis und Praxisgrenzen](ACCEPTANCE.md). E01–E06 sind ebenfalls umgesetzt, als nächste funktionale Erweiterung bleibt E07. V3 umfasst getrennt freizugebende Dateioperationen. Die ursprüngliche V1-Definition of Done wird durch die Ideensammlung nicht erweitert.
 
 Die fünf vorgeschlagenen Produktsäulen werden schrittweise abgedeckt: Storage Explorer (E01–E05), File Inspector (E06–E08), Duplicate Hunter (bestehende Basis, E16/E19), Storage History (E11–E13/E17/E18), Cleanup Planner (E20/E21, Ausführung E22). Vorhandene Treemap und Duplikatliste bleiben erhalten.
 
 | Etappe | Slices | Ergebnis |
 |---|---|---|
-| V1 abschließen | bestehender Slice 5 | Verifizierte Windows-/Linux-Basis; fehlende Umgebung separat klären. |
+| V1 automatisiert abgenommen | bestehender Slice 5 | Windows-/Linux-Nachweise und unabhängiger Berichtvergleich erfolgreich; Praxisgrenzen dokumentiert. |
 | V2, E01–E06 umgesetzt | E01 → E02 → E03 → E04 → E05 → E06 | Quellen auswählen, Speicher korrekt einordnen, Speicherfresser und beliebige Dateien finden. |
 | V2, Suche/Bedienung | E07 → E08; E09/E10 | Datums-/Attributsuche, Profile, Live-Analyse und gemessene Leistung. |
 | V2, Historie/Reports | E11 → E12 → E13; E14 → E15 | Offline-Historie, Deltas, weiterverwendbare Exporte. |
@@ -21,7 +21,7 @@ Die fünf vorgeschlagenen Produktsäulen werden schrittweise abgedeckt: Storage 
 
 Die Etappen sind Prioritätsgruppen, keine zwingend lineare technische Kette. Die jeweiligen Voraussetzungen stehen pro Slice. Erweiterungen können isoliert in Linux-Docker vorbereitet werden, solange eine Windows-Testumgebung fehlt; dadurch wird Slice 5 nicht automatisch abgeschlossen.
 
-Ausführungsentscheidung vom 3. Dezember: Der Nutzer hat E01–E06 zur lokalen Umsetzung freigegeben und anschließend ausdrücklich „Vorerst lokal weiterarbeiten; Windows-Abnahme offen lassen“ gewählt. Daher wurden diese lesenden Erweiterungen vorgezogen; native Windows-Ausführung, echte USB-/NAS-Abnahme und der unabhängige Plattformberichtvergleich bleiben offen.
+Ausführungsentscheidung vom 3. Dezember: Zunächst wurden E01–E06 bei ausdrücklich vertagter Windows-Abnahme lokal vorgezogen. Anschließend gab der Nutzer das private GitHub-Remote und externe CI frei. Native Windows-Ausführung und unabhängiger Plattformberichtvergleich sind inzwischen erfolgreich; reale USB-/NAS-Abnahme bleibt separat offen.
 
 ## Gemeinsame Definition of Done
 
@@ -32,9 +32,9 @@ Ausführungsentscheidung vom 3. Dezember: Der Nutzer hat E01–E06 zur lokalen U
 - Passende Core-/Integrationsprüfungen, Formatierung/Lint/Build der betroffenen Teile; bei UI-Änderungen automatisierte Interaktions- und visuelle Prüfung. Quellinhalte und Struktur vor/nach lesenden Funktionen unverändert. Dokumentation und [Featurestatus](FEATURE_AUDIT.md) im selben Slice aktualisieren.
 - Keine pauschale Neuimplementierung bestehender Features. Aufwandsschätzung und konkrete CLI-Syntax nach technischer Eingrenzung des jeweiligen Slice; die Beispielbefehle der Eingabe sind kein bestehender API-Vertrag.
 
-## Vorbedingung: bestehenden Slice 5 abschließen
+## Bestehender Slice 5 – automatisiert abgeschlossen
 
-**Nutzwert:** V1 tatsächlich für Windows und Linux belegen. Die isolierte Hosted-Windows-Umgebung ist inzwischen freigegeben und der Workflow veröffentlicht. Ein erfolgreicher Lauf einschließlich Plattformvergleich bleibt als Nachweis erforderlich; aktueller Stand in [ACCEPTANCE.md](ACCEPTANCE.md).
+**Nutzwert:** V1 tatsächlich für Windows und Linux belegen. Die freigegebene isolierte Hosted-Windows-Umgebung und Linux-Docker bestanden den vollständigen Lauf einschließlich Plattformvergleich. Konkrete Nachweise und Grenzen in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 **Umfang:** Native MSVC-/WebView2-/ConPTY-Läufe, dieselben synthetischen Abnahmebestände und unabhängig erzeugte Linux-/Windows-Berichte. Vorhandene Windows-Pfad-/Hardlink-/Sharing-Tests wirklich ausführen. Lizenzentscheidung bleibt eigener offener Punkt vor Veröffentlichung; keine Lizenz erfinden.
 

@@ -18,4 +18,4 @@
 
 Die vorhandenen Ausgangsdokumente bleiben unverändert unter `doc/`. Neue Entwicklungsdokumentation liegt gemäß Spezifikation unter `docs/`.
 
-Der ursprüngliche statische Featureabgleich wurde nach der Umsetzung und Linux-Prüfung von E01–E06 aktualisiert. Die zunächst vertagte Windows-/V1-Abnahme wird inzwischen in der ausdrücklich freigegebenen GitHub-CI fortgesetzt; Ergebnisse stehen in der Abnahmematrix. Weitere Erweiterungen sind im Slice-Plan als geplante Arbeit gekennzeichnet.
+Der Featureabgleich berücksichtigt E01–E06 und den erfolgreichen vollständigen Linux-/Windows-CI-Lauf einschließlich unabhängiger Berichte. Die V1-Kriterien sind innerhalb synthetischer Testgrenzen automatisiert belegt; Laufnachweise und verbleibende Praxisgrenzen stehen in der Abnahmematrix. Weitere Erweiterungen ab E07 sind im Slice-Plan als geplante Arbeit gekennzeichnet.

@@ -2,6 +2,8 @@
 
 Stand: 3. Dezember 2026. Repository: [DaniWunderlich/DuplicateHunter](https://github.com/DaniWunderlich/DuplicateHunter). Der Nutzer hat den ersten Push nach `main` und externe GitHub-Actions-Läufe ausdrücklich freigegeben. Nach diesem Bootstrap folgen Änderungen über Feature-/Fix-Branches und Pull Requests mit Squash-Merge.
 
+Erfolgreicher vollständiger Linux-/Windows-Lauf mit unabhängigen Plattformberichten und Gesamtcheck: [47155471963 auf `a01bf36`](https://github.com/DaniWunderlich/DuplicateHunter/actions/runs/47155471963). Die ersten Hosted-Läufe deckten Windows-Präfix-, Allokations-, Runner-CPU- und WebDriver-Probleme auf; deren Korrekturen und die tatsächlichen Nachweise stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
+
 ## Auslöser und Prüfungen
 
 [validate.yaml](../.github/workflows/validate.yaml) startet bei Pull Requests nach `main`, bei Pushes auf `main` und manuell über `workflow_dispatch`. Reine Feature-Branch-Pushes ohne Pull Request lösen keinen zweiten identischen Lauf aus. Ein neuer Stand desselben PRs ersetzt einen älteren noch laufenden Durchlauf.

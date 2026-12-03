@@ -1,6 +1,6 @@
 # Speicherexplorer, Statistiken und Dateisuche – E01–E06
 
-Stand: 3. Dezember 2026. Die Erweiterungen verwenden die vorhandene Rust-Engine, SQLite und die drei bestehenden Oberflächen. Quellen werden weiterhin ausschließlich gelesen. Die native Windows-Abnahme wird nach der ausdrücklichen GitHub-Freigabe in Hosted-CI fortgesetzt; eine Cross-Kompilierung ist kein Ausführungsnachweis. Aktuelle Prüfergebnisse stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
+Stand: 3. Dezember 2026. Die Erweiterungen verwenden die vorhandene Rust-Engine, SQLite und die drei bestehenden Oberflächen. Quellen werden weiterhin ausschließlich gelesen. Echte Windows-/WebView2-/ConPTY-Läufe sind inzwischen nachgewiesen; Cross-Kompilierung und native Ausführung bleiben getrennte Nachweise. Aktuelle Ergebnisse und verbleibende Praxisgrenzen stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Quellenübersicht und Pfadaktionen
 

@@ -16,7 +16,7 @@ Grundlage ist die bereitgestellte „TreeSize – Featureanalyse für Duplicate 
 
 Prioritäten der Eingabe: H = hoch, M = mittel, N = niedrig, K = keine. Status und Priorität sind voneinander unabhängig. Slice-IDs E01–E22 und O01–O06 verweisen auf den [Erweiterungsplan](FEATURE_ROADMAP.md). „Slice 5“ bezeichnet die bereits bestehende Plattformabnahme.
 
-**Prüfgrenze:** Der ursprüngliche reine Dokumentationsabgleich wurde um die Umsetzung und isolierte Linux-Prüfung von E01–E06 ergänzt. Am 3. Dezember bestanden 141 Rust-Tests, zwölf Browser-Tests, fünf Terminal-Prozessprüfungen, drei Berichtvergleichstests und native Linux-GUI-Prüfungen; zusätzlich die reguläre native CLI/TUI/GUI einschließlich X11-Zwischenablage. Native Windows-Ausführung, MSVC/WebView2/ConPTY sowie der Vergleich zweier unabhängig erzeugter Plattformberichte bleiben auf ausdrücklichen Nutzerwunsch offen. Reale externe Datenträger und NAS-Freigaben sind ebenfalls nicht praktisch abgenommen. Einzelheiten: [ACCEPTANCE.md](ACCEPTANCE.md).
+**Prüfgrenze:** E01–E06 sind umgesetzt. Am 3. Dezember bestanden unter Linux 141 Rust-Tests, zwölf Browser-Tests, fünf Terminal-Prozessprüfungen, drei Berichtvergleichstests und native GUI; zusätzlich die reguläre native CLI/TUI/GUI einschließlich X11-Zwischenablage. Unter Windows bestanden 79 Rust-Tests, CLI, drei ConPTY-Fälle und echte WebView2-GUI einschließlich Explorer und unveränderter Quellen. Beide unabhängig erzeugten Plattformberichte und der CI-Gesamtcheck sind erfolgreich. Reale externe Datenträger/NAS, reguläre Windows-Ordnerauswahl/Pfadaktionen und komprimierte Windows-Dateien bleiben praktische Grenzen. Einzelheiten und Laufnachweis: [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Nachweise im Repository
 
@@ -38,7 +38,7 @@ Prioritäten der Eingabe: H = hoch, M = mittel, N = niedrig, K = keine. Status u
 | ID | Vorschlag | Prio | Status | Befund / fehlende Arbeit |
 |---|---|---|---|---|
 | S01 | Verfügbare Laufwerke automatisch erkennen | H | U | Native Quellenübersicht mit Typ, optionaler Identität/Kapazität und expliziter Mehrfachauswahl; Sandbox nur Fixture-Wurzeln (B10). |
-| S02 | Komplette Festplatten analysieren | H | T | Eingehängte Dateisystemwurzel ist als Verzeichnis scanbar (B1); keine Raw-Disk-Analyse, Laufwerksauswahl und Praxisabnahme fehlen. E01, Slice 5. |
+| S02 | Komplette Festplatten analysieren | H | T | Eingehängte Dateisystemwurzel ist als Verzeichnis scanbar (B1), Quellenauswahl vorhanden (E01); keine Raw-Disk-Analyse und keine Praxisabnahme kompletter persönlicher Laufwerke. |
 | S03 | Einzelne Verzeichnisse analysieren | H | U | B1/B6/B7; freie Pfade in der expliziten nativen Buildvariante. |
 | S04 | Mehrere Verzeichnisse/Laufwerke analysieren | H | U | Mehrere disjunkte Wurzeln, Überlappungen bereinigt, gemeinsame Gruppen (B1/B2). Reale Laufwerke siehe S05/S06. |
 | S05 | Externe Festplatten/USB | H | T | Generischer Pfadscan möglich; Geräteidentität, Entfernen während Scan und reale Datenträger nicht abgenommen. E01. |
@@ -48,9 +48,9 @@ Prioritäten der Eingabe: H = hoch, M = mittel, N = niedrig, K = keine. Status u
 | S09 | Scan abbrechen | H | U | Token, CLI-Signale, GUI/TUI-Abbruch und gespeicherter Abbruchstatus; blockierende OS-Leseaufrufe begrenzen Reaktionszeit (B1/B8). |
 | S10 | Verzeichnisse ausschließen | H | U | Wiederholbares `--exclude`, GUI-/TUI-Formular und wirksame Snapshot-Optionen; interne State-Ausschlüsse bleiben aktiv (B1/B10). |
 | S11 | Dateigröße und belegten Speicher unterscheiden | H | U | Optionale Blockbelegung, logische Summen und hardlinkbereinigte Bereichswerte getrennt; Unbekannt-/Teilstatus (B10). Keine garantierte physische Freigabe. |
-| S12 | Lange Dateipfade | H | T | Native Pfade verlustfrei; expliziter Windows-Langpfadtest ergänzt und cross-kompiliert. Nativer Windows-Lauf bleibt offen (Slice 5). |
+| S12 | Lange Dateipfade | H | U | Native Pfade verlustfrei; Windows-Langpfadtest mit mehr als 260 Zeichen tatsächlich unter MSVC ausgeführt, Scan und Pfad-/Inhaltsroundtrip bestanden (B1). |
 | S13 | Hardlinks erkennen | H | U | Volume-/Dateiidentität; Aliase sichtbar, bei theoretischem Einsparpotenzial keine unabhängigen Kopien (B1/B2). |
-| S14 | Komprimierte Dateien berücksichtigen | M | T | Logische Größe und vom Dateisystem gemeldete Blockbelegung vorhanden; Windows-Kompressions-/Sparse-Attribute vorbereitet. Native komprimierte Windows-Fälle nicht ausgeführt. Keine Archiv-Inhaltssuche (B10). |
+| S14 | Komprimierte Dateien berücksichtigen | M | T | Logische Größe und gemeldete Blockbelegung vorhanden; normale Windows-Allokation mit Regression nativ geprüft, Kompressions-/Sparse-Abfrage implementiert. Native komprimierte Windows-Spezialfälle bleiben ungeprüft. Keine Archiv-Inhaltssuche (B10). |
 | S15 | Auf Dateisystemänderungen automatisch reagieren | M | O | Manuelles Rescan vorhanden; keine Watcher/inkrementelle Aktualisierung. E17. |
 | S16 | NTFS-MFT-Scan | M | Z | Kein MFT-Backend. O01. |
 | S17 | Alternative NTFS-Datenströme (ADS) | N | Z | Nur regulärer Dateidatenstrom erfasst. O01. |
@@ -191,7 +191,7 @@ Die Beispielkommandos `dh usage`, `dh largest`, `dh duplicates`, `dh snapshot �
 
 | ID | Vorschlag | Status | Befund / fehlende Arbeit |
 |---|---|---|---|
-| X01 | Windows und Linux nativ | T | Linux-native Integration geprüft; Windows vorbereitet/cross-kompiliert, Lauf fehlt. Slice 5. |
+| X01 | Windows und Linux nativ | U | Linux-Docker/native Variante, Windows-MSVC/WebView2/ConPTY und unabhängiger CI-Berichtvergleich bestanden. Synthetische Grenzen und reguläre Windows-Vorabversion siehe Abnahmematrix. |
 | X02 | GUI, TUI und CLI | U | Drei vorhandene Oberflächen, gemeinsame fachliche Ergebnisse; plattformabhängige Grenzen bleiben. B6/B7. |
 | X03 | Gemeinsamer Rust-Core | U | Core, Persistenz, Analyse/Layout und Runtime getrennt; keine Filterkopie im Frontend. B1–B8. |
 | X04 | Duplikat-Heatmap | U | Treemapfarbe zeigt bereits Duplikatanteil, mit drei Flächenmodi. B3/B4/B7. |

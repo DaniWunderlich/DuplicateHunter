@@ -59,6 +59,8 @@ Die regulären Prozessprüfungen decken Reports nach Neustart, ältere Scan-IDs,
 
 Seit dem 3. Dezember sind das private GitHub-Remote und externe CI ausdrücklich freigegeben. Der Erstpush ist erfolgt; weitere Änderungen folgen über PRs mit Squash-Merge. [CI und Beitragsworkflow](CI.md) sowie [Abnahmematrix](ACCEPTANCE.md) dokumentieren tatsächliche Hosted-Läufe und verbleibende Plattformgrenzen. Installer und Lizenzentscheidung bleiben offen.
 
+Die Hosted-Windows-Testvariante hat inzwischen MSVC-, CLI-/ConPTY- und echte WebView2-GUI-Prüfungen samt Plattformberichtvergleich bestanden. Sie ist von der hier beschriebenen regulären `native-app`-Variante zu unterscheiden: Deren Windows-Ordnerauswahl und native Dateimanager-/Zwischenablageaktionen wurden nicht separat praktisch ausgeführt. Die reguläre Linux-Variante ist einschließlich Ordnerauswahl, Neustart und Zwischenablage geprüft.
+
 ## Geprüfter Stand am 23. November 2026
 
 120 Rust-Tests, acht Browser-Tests, fünf bestehende Terminal-Prozessprüfungen, drei Berichtvergleichstests und die native Linux-GUI-Prüfung sind erfolgreich. Zusätzlich sind die regulären CLI-Prozessprüfungen, zwei echte TUI-Prozesse (Scan/Neustart), echte GTK-Ordnerauswahl einschließlich Abbrechen, gemeinsame GUI-/CLI-Reports, GUI-Neustart und Quellvergleich bestanden. Der Xvfb-Test fokussiert nur eingeblendete GTK-Dialoge und verwendet die feste virtuelle Bildschirmgeometrie. Beide WebDriver-Ports werden vor dem Test abgewartet.

@@ -1,6 +1,6 @@
 # Engine, CLI und Persistenz – Slice 1
 
-Codeabgleich: 3. Dezember 2026; historische Testnachweise siehe [V1-Abnahme](ACCEPTANCE.md). Engine, CLI und Persistenz sind implementiert und unter Linux im Container geprüft; GUI und TUI nutzen inzwischen dieselbe Basis. Native Windows-Abnahme bleibt offen. E01–E06 wurden anschließend umgesetzt und am selben Tag isoliert unter Linux geprüft.
+Codeabgleich: 3. Dezember 2026. Engine, CLI und Persistenz sind implementiert; GUI und TUI nutzen dieselbe Basis. E01–E06 sowie native Windows-/Linux-Läufe und unabhängiger Berichtvergleich sind bestanden. Historische und aktuelle Testnachweise samt Praxisgrenzen siehe [V1-Abnahme](ACCEPTANCE.md).
 
 Der bestehende Scan-/Report-Vertrag bleibt erhalten. Seit Slice 2 bietet `report --analysis` zusätzlich [gemeinsame Filter, Navigation und Treemap-View-Modelle](ANALYSIS.md), ohne Quelldateien erneut zu öffnen.
 
@@ -124,6 +124,6 @@ Abgedeckt sind insbesondere unterschiedliche Namen, gleiche Größe mit verschie
 
 Hashbasierte Gleichheit ist kein mathematisch absoluter Beweis. Einsparpotenzial misst keine Dateisystem-Deduplizierung, Kompression oder tatsächlich freigebbaren Blöcke. Lesezugriffe können vom Dateisystem verwaltete Zugriffszeiten beeinflussen; die Engine schreibt weder Inhalte noch Metadaten selbst.
 
-Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; Terminal-TUI und [Desktop-GUI](DESKTOP.md) nutzen dieselben Dienste. `dh-runtime` kapselt gemeinsame Hintergrundjobs und Sandbox-Regeln. Native Windows-Dateisystem-/Webview-Validierung folgt im Plattform-Slice. Die Integrationstests sind ausdrücklich Linux-Sandbox-Tests; keine behauptete Windows- oder Remote-CI-Abnahme.
+Gemeinsame Filter, Navigation und Treemap-Koordinaten sind seit Slice 2 umgesetzt; Terminal-TUI und [Desktop-GUI](DESKTOP.md) nutzen dieselben Dienste. `dh-runtime` kapselt gemeinsame Hintergrundjobs und Sandbox-Regeln. Die ursprünglichen Linux-Sandbox-Tests sind inzwischen um tatsächliche Hosted-Windows-Dateisystem-/WebView2-Läufe ergänzt; genaue Abdeckung und Grenzen siehe [ACCEPTANCE.md](ACCEPTANCE.md).
 
 Seit der Plattformvorbereitung existiert zusätzlich eine standardmäßig deaktivierte Windows-Hosted-Testvariante. Sie verwendet ausschließlich den run-spezifischen Fixture-/State-Bereich der kurzlebigen VM; normale Builds werden dadurch nicht für Host-Scans freigegeben. Windows-GNU-Cross-Prüfung ist erfolgreich, native Ausführung steht noch aus. Details: [ACCEPTANCE.md](ACCEPTANCE.md).

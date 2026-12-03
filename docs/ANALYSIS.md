@@ -1,6 +1,6 @@
 # Gemeinsame Analyse und Treemap – Slice 2
 
-Codeabgleich: 3. Dezember 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. GUI und TUI verwenden inzwischen dieselben View-Modelle und das gemeinsame Layout. Historische Linux-Prüfnachweise siehe [V1-Abnahme](ACCEPTANCE.md); native Windows-Abnahme bleibt offen. E01–E06 wurden anschließend umgesetzt und am selben Tag isoliert unter Linux geprüft.
+Codeabgleich: 3. Dezember 2026. Funktioniert mit gespeicherten Scan-Snapshots vollständig ohne erneuten Dateisystemzugriff. GUI und TUI verwenden dieselben View-Modelle und das gemeinsame Layout. E01–E06 sind umgesetzt; native Windows-/Linux-Läufe und unabhängiger Berichtvergleich sind bestanden. Laufnachweise und Praxisgrenzen siehe [V1-Abnahme](ACCEPTANCE.md).
 
 ## Ausprobieren
 
@@ -116,4 +116,4 @@ Analyse nach Entfernen der gesamten künstlichen Quelle ist getestet. Text-/JSON
 
 Seit Slice 3 verwendet die [Ratatui-Terminaloberfläche](TUI.md) dieselben View-Modelle. `NavigationAction::SwitchView` wechselt Treemap/Duplikatliste unter Erhalt von Verzeichnis-, „Weitere“- und Filterkontext. Terminal-Zellrundung, Tastaturfolgen und echte Terminalprozesse sind zusätzlich geprüft; der Terminal-Prüfumfang umfasst 105 Rust-Tests und fünf Pseudoterminal-Prüfungen.
 
-Die [Desktop-GUI](DESKTOP.md) rendert diese Rechtecke als SVG und nutzt dieselben Gruppen, Filter und Navigation über Tauri-Kommandos. Ganzzahlige Werte werden für JavaScript verlustfrei als Dezimalstrings adaptiert; keine Filter- oder Layoutberechnung wird in TypeScript nachgebaut. Native Windows-Integration bleibt offen.
+Die [Desktop-GUI](DESKTOP.md) rendert diese Rechtecke als SVG und nutzt dieselben Gruppen, Filter und Navigation über Tauri-Kommandos. Ganzzahlige Werte werden für JavaScript verlustfrei als Dezimalstrings adaptiert; keine Filter- oder Layoutberechnung wird in TypeScript nachgebaut. Native WebKit-/WebView2-Nachweise sind in [ACCEPTANCE.md](ACCEPTANCE.md) verlinkt.
