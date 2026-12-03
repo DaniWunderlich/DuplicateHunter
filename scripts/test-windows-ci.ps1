@@ -47,18 +47,20 @@ try {
     $env:DH_CLI_BINARY = Join-Path $env:CARGO_TARGET_DIR 'debug/dphunt.exe'
     & $env:DH_CLI_BINARY scan $env:DH_NATIVE_FIXTURE *> (Join-Path $testRoot 'default-guard.log')
     if ($LASTEXITCODE -ne 4 -or -not (Select-String -LiteralPath (Join-Path $testRoot 'default-guard.log') -Pattern 'Docker-Sandbox' -Quiet)) { throw 'Default Windows binary must reject non-Docker execution through its sandbox guard.' }
-    cargo build --workspace --locked --features dphunt/hosted-windows-tests,duplicate-hunter-desktop/hosted-windows-tests
-    Check-Exit 'Isolated Windows application build'
     cargo test --locked -p dh-core -p dh-app -p dh-data -p dh-treemap
     Check-Exit 'Native shared Rust and filesystem tests'
     cargo test --locked -p dh-runtime --features hosted-windows-tests
     Check-Exit 'Native Windows state-boundary tests'
-    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
-    Check-Exit 'Native Windows Clippy'
+    cargo build --locked -p dphunt --features hosted-windows-tests
+    Check-Exit 'Isolated Windows CLI build'
     python ci/windows-cli.py
     Check-Exit 'Native CLI checks'
     python ci/windows-tui.py
     Check-Exit 'Native ConPTY checks'
+    cargo build --workspace --locked --features dphunt/hosted-windows-tests,duplicate-hunter-desktop/hosted-windows-tests
+    Check-Exit 'Isolated Windows application build'
+    cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
+    Check-Exit 'Native Windows Clippy'
     cargo install tauri-driver --version 2.1.0 --locked
     Check-Exit 'Pinned native desktop driver'
     $edgeDriver = Join-Path $env:EDGEWEBDRIVER 'msedgedriver.exe'
