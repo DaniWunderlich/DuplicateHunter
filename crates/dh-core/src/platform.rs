@@ -21,6 +21,11 @@ pub fn path_without_links(path: &Path) -> io::Result<PathBuf> {
             continue;
         }
         cursor.push(part.as_os_str());
+        // A Windows drive prefix (especially \\?\C:) is not a filesystem
+        // object until its root separator has been appended.
+        if matches!(part, Component::Prefix(_)) {
+            continue;
+        }
         let metadata = fs::symlink_metadata(&cursor)?;
         if is_link(&metadata) {
             return Err(io::Error::new(
