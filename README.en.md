@@ -2,7 +2,7 @@
 
 [Deutsch](README.md)
 
-A local application for finding and visualising identical files for Windows and Linux. A shared Rust engine powers a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`). Application checks currently run under Linux in Docker; native Windows validation is still pending.
+A local application for finding and visualising identical files for Windows and Linux. A shared Rust engine powers a desktop GUI (Tauri 2 / React), a terminal TUI (Ratatui) and a CLI (`dphunt`). Automated application checks run in isolated Linux Docker containers and natively on disposable Windows VMs.
 
 **Status:** the Rust engine, CLI, terminal TUI and desktop GUI are implemented in the Docker sandbox: staged BLAKE3 detection, hardlinks, German/English, text/JSON output and SQLite reports. Both interfaces provide a treemap, duplicate list, search, filters and linked navigation through shared application logic. The GUI adds light/dark appearance and resource settings. V1 only reads scanned files.
 
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 The GUI runs on a virtual display inside the container. Generated screenshots can be copied to `.tmp/desktop-screenshots/` without mounting a host directory into the application. Architecture and usage: [desktop GUI](docs/DESKTOP.md) (German).
 
-Test run, 3 December 2026: 141 Rust tests, twelve browser tests, five terminal processes, three report-comparison tests and native Linux Tauri integration passed. Windows cross-compilation and a workflow for separate hosted runners are prepared and checked; **native Windows execution and full V1 acceptance are still pending**. [Acceptance matrix and platform evidence](docs/ACCEPTANCE.md) (German)
+Validation status, 3 December 2026: Linux passed 141 Rust tests, twelve browser tests, five terminal processes, three report-comparison tests and native Tauri integration. Windows passed 79 Rust tests, the native CLI, three ConPTY sessions and the real Tauri/WebView2 GUI. CI checks both platforms and compares their independently generated reports. Actual run evidence and remaining limits: [acceptance matrix](docs/ACCEPTANCE.md) (German).
 
 Scan synthetic demo files and load the saved report in English in the same container:
 
@@ -56,7 +56,7 @@ docker compose run --rm --no-deps dev bash /opt/sandbox/tui-demo.sh
 
 Arrow keys select, Enter opens, Tab switches between treemap and duplicate list, `f` opens filters, F1 opens help and `q` quits. Append `--language en` for English. All keys and options: [terminal TUI](docs/TUI.md) (German).
 
-The standard development build only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Native Windows testing is still pending.
+The standard Linux development build only accepts scan roots under `/opt/fixtures` or `/workspace/fixtures`; application databases live under `/workspace/state`. **Fixtures and scan results disappear when the container is removed.** Windows CI likewise uses separate, run-specific fixture/state directories on a disposable VM.
 
 An explicitly built [native preview](docs/NATIVE_PREVIEW.md) (German) adds freely chosen directories, a native folder picker and persistent reports shared by the CLI, TUI and GUI. Export Linux binaries without installing a host toolchain:
 
@@ -64,7 +64,9 @@ An explicitly built [native preview](docs/NATIVE_PREVIEW.md) (German) adds freel
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
 ```
 
-Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; native Windows acceptance remains pending. Git commits remain local for now.
+Run `scripts/test-desktop.ps1 -NativePreview` to check this regular application variant in the isolated container with synthetic data. The Windows build is prepared and requires existing MSVC, Rust and Node tools; the [acceptance matrix](docs/ACCEPTANCE.md) records the actual platform validation status (German).
+
+The initial push to `main` is complete. Further changes use pull requests with Linux/Windows tests, platform comparison and squash merging. [CI and contribution workflow](docs/CI.md) describe the checks and the plan limitation affecting branch protection (German). [Current CI runs](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
 
 [Project documentation and implementation plan](docs/README.md) (German)
 

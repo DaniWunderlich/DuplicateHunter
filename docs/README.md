@@ -13,9 +13,9 @@
 - [Terminal-TUI](TUI.md) – interaktive Demo, Tastaturbedienung, Hintergrundjobs und Terminaltests
 - [Desktop-GUI](DESKTOP.md) – Tauri/React, Bedienung, gemeinsame Rust-Dienste, Browser- und native Tests
 - [Native Vorabversion](NATIVE_PREVIEW.md) – reguläre Buildvariante, gemeinsame Reports, Ordnerauswahl und Linux-/Windows-Builds
-- [V1-Abnahme und Plattformnachweise](ACCEPTANCE.md) – Kriterienmatrix, Linux-Belege und vorbereitete Windows-CI mit offenem Lauf
+- [V1-Abnahme und Plattformnachweise](ACCEPTANCE.md) – Kriterienmatrix, Linux-Belege und tatsächlicher Stand der Hosted-Windows-CI
 - [Lizenzoptionen](LICENSING_OPTIONS.md) – Wiedervorlage zum ersten nutzbaren CLI-Meilenstein, noch keine Auswahl
 
 Die vorhandenen Ausgangsdokumente bleiben unverändert unter `doc/`. Neue Entwicklungsdokumentation liegt gemäß Spezifikation unter `docs/`.
 
-Der ursprüngliche statische Featureabgleich wurde nach der Umsetzung und Linux-Prüfung von E01–E06 aktualisiert. Die Windows-/V1-Abnahme bleibt auf Nutzerwunsch offen; weitere Erweiterungen sind im Slice-Plan als geplante Arbeit gekennzeichnet.
+Der Featureabgleich berücksichtigt E01–E06 und den erfolgreichen vollständigen Linux-/Windows-CI-Lauf einschließlich unabhängiger Berichte. Die V1-Kriterien sind innerhalb synthetischer Testgrenzen automatisiert belegt; Laufnachweise und verbleibende Praxisgrenzen stehen in der Abnahmematrix. Weitere Erweiterungen ab E07 sind im Slice-Plan als geplante Arbeit gekennzeichnet.

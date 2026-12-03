@@ -8,7 +8,7 @@ fn write(root: &Path, name: &str, bytes: &[u8]) {
     fs::write(path, bytes).unwrap();
 }
 fn fixture() -> (tempfile::TempDir, ScanResult) {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::tempdir_in(fs::canonicalize(std::env::temp_dir()).unwrap()).unwrap();
     for (name, bytes) in [
         ("downloads/a.TXT", b"same".as_slice()),
         ("backup/renamed.bin", b"same"),
@@ -148,7 +148,7 @@ fn search_matches_paths_case_insensitively_and_directory_matching_is_component_b
     let mut session = session(&scan);
     session
         .set_query(DuplicateQuery {
-            search: "DOWNLOADS/NESTED".into(),
+            search: format!("DOWNLOADS{}NESTED", std::path::MAIN_SEPARATOR),
             ..DuplicateQuery::default()
         })
         .unwrap();
@@ -445,7 +445,7 @@ fn all_three_modes_use_the_same_hierarchy_and_correct_weights_and_colours() {
 
 #[test]
 fn other_is_a_real_navigable_scope_that_preserves_every_child() {
-    let dir = tempfile::tempdir().unwrap();
+    let dir = tempfile::tempdir_in(fs::canonicalize(std::env::temp_dir()).unwrap()).unwrap();
     write(dir.path(), "large", &[8; 1000]);
     for i in 0..5 {
         write(dir.path(), &format!("small-{i}"), b"x");

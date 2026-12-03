@@ -30,6 +30,8 @@ jobs:
     needs: workflow
     runs-on: ubuntu-24.04
     timeout-minutes: 60
+    env:
+      DH_SANDBOX_CPUS: '2'
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -93,6 +95,9 @@ jobs:
             ${{ env.DH_WINDOWS_ROOT }}/screenshots/*.png
             ${{ env.DH_WINDOWS_ROOT }}/tauri-driver*.log
             ${{ env.DH_WINDOWS_ROOT }}/default-guard.log
+            ${{ env.DH_WINDOWS_ROOT }}/webview2.log
+            ${{ env.DH_WINDOWS_ROOT }}/webdriver*.log
+            ${{ env.DH_WINDOWS_ROOT }}/application*.log
             .tmp/ci-windows.log
           include-hidden-files: true
           if-no-files-found: warn

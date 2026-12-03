@@ -10,12 +10,13 @@ Stand: 3. Dezember 2026. Grundlage sind `doc/VISION.md` und `doc/SPEC.md` Versio
 - Entwicklung und erste Tests ausschließlich in Docker mit künstlichen Daten. Keine persönlichen Verzeichnisse oder Laufwerke mounten, auch nicht schreibgeschützt.
 - Keine Installation von Rust, Node-Abhängigkeiten oder Anwendungsdiensten auf dem Host.
 - Ergänzung am 23. November 2026: reguläre native Vorabversion auf Wunsch des Nutzers vorbereiten; Builds und automatisierte Tests bleiben isoliert. Git-Commits vorerst ausschließlich lokal, kein GitHub-Remote anlegen. WSL ist als Linux-Build-/Nutzungsumgebung möglich und ersetzt keine native Windows-Abnahme.
+- Aktualisierung am 3. Dezember 2026: Die frühere Beschränkung auf lokale Commits ist durch die ausdrückliche Freigabe des privaten GitHub-Remotes und externer CI ersetzt. Nur der Erstpush war direkt nach `main` freigegeben; weitere Änderungen folgen per PR und Squash-Merge. [CI-Konfiguration und Tarifgrenze beim Branch-Schutz](CI.md).
 - Lizenz bleibt auf Wunsch offen. **Wiedervorlage zum erreichten Engine-/CLI-Slice:** passende [Lizenzoptionen](LICENSING_OPTIONS.md) sind bereitgestellt; eine Auswahl steht weiterhin aus. Keine Lizenz behaupten oder Release veröffentlichen. Dies ist ein Projektmeilenstein, kein zeitgesteuerter Reminder.
 - Computersteuerung ist für diesen Arbeitsschritt nicht erforderlich. Spätere optische Tests erfolgen automatisiert.
 
 ## Ausgangslage
 
-Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. Ein statisch geprüfter CI-Workflow liegt unter `.github/workflows/validate.yaml`; er wurde noch nicht veröffentlicht oder extern ausgeführt. Ein Git-Remote ist nicht eingerichtet.
+Vorbereitung begann mit zwei ausgearbeiteten Produktdokumenten, leerer README und leerer `.gitignore`, ohne Quellcode oder Git-Commits. Inzwischen existieren Rust-Workspace, Cargo-Manifeste, Lockfiles, Terminaloberfläche, Desktop-GUI und Container-Tests. Das private Remote `DaniWunderlich/DuplicateHunter` enthält den initialen Stand. Der veröffentlichte CI-Workflow unter `.github/workflows/validate.yaml` prüft PRs und `main`; tatsächliche Ergebnisse stehen in [ACCEPTANCE.md](ACCEPTANCE.md), historische Slice-Nachweise unten bleiben erhalten.
 
 Die Regeln aus `C:/Develop/WIP/AGENTS.md` gelten: dedizierter Feature-Branch, kleine getrennte Commits, isolierte Tests, spätere Integration über PR mit Squash-Merge. Keine direkten Pushes nach `main` und keine Releases. Vorbereitung: `feature/container-development`; Engine/CLI: `feature/engine-cli`; gemeinsame Analyse: `feature/shared-analysis`; Terminaloberfläche: `feature/terminal-tui`.
 
@@ -81,13 +82,13 @@ Status: am 22. November 2026 umgesetzt und über den regulären Desktop-Docker-B
 
 115 Rust-Tests, acht Playwright-Tests, fünf echte Terminal-Prozesstests und der separate native Tauri-/WebKit-Ablauf erfolgreich. Formatierung, TypeScript, Vite-Build und Clippy ohne Warnungen geprüft. Screenshots einschließlich schmaler Ansicht und Hell/Dunkel gesichtet. Inhalte und Dateinamen des GUI-Testbestands unverändert; Docker-Isolation per Inspect bestätigt. Kein Host-App-Start und keine Windows-Abnahme behauptet. Bedienung, genaue Werkzeugversionen und Prüfgrenzen: [DESKTOP.md](DESKTOP.md).
 
-**Offener V1-Meilenstein: Slice 5 – Plattformvalidierung und V1-Abnahme.** Die native Vorabversion ist inzwischen ergänzt. Für den Abschluss bleibt eine isolierte Windows-Testumgebung erforderlich; persönliche Host-Verzeichnisse bleiben außerhalb der Testfreigabe.
+**Historischer offener Meilenstein nach Slice 4: Slice 5 – Plattformvalidierung und V1-Abnahme.** Dieser Schritt ist inzwischen innerhalb synthetischer Testgrenzen automatisiert abgeschlossen; der Abschlussnachweis folgt unten. Persönliche Host-Verzeichnisse bleiben außerhalb der Testfreigabe.
 
 ## Slice 5 – Plattformvalidierung und V1-Abnahme
 
 Linux-Container ersetzen keine Windows-Tests. Nach bestandenen Sandbox-Tests folgen getrennte Windows-Builds und Tests mit synthetischen Daten in einer isolierten Windows-Testumgebung, beispielsweise einem temporären CI-Runner. Keine App-Tests auf persönlichen Dateien. Ein nativer lokaler Windows-Test mit Host-Dateizugriff ist nicht Bestandteil der aktuellen Freigabe.
 
-Vor V1-Abnahme alle zehn Kriterien aus SPEC Abschnitt 15 nachweisen. Windows-/Linux-CI erst behaupten, wenn sie tatsächlich eingerichtet und erfolgreich ausgeführt wurde. Remote/PR-Ziel ist noch nicht konfiguriert; Vorbereitung kann vollständig lokal erfolgen.
+Vor V1-Abnahme alle zehn Kriterien aus SPEC Abschnitt 15 nachweisen. Windows-/Linux-CI erst behaupten, wenn sie tatsächlich eingerichtet und erfolgreich ausgeführt wurde. Das private Remote und der PR-/Squash-Ablauf sind inzwischen eingerichtet; Details in [CI.md](CI.md).
 
 Stand am 23. November 2026 auf `feature/platform-validation`: gemeinsame portable Abnahmefälle, exakter Plattformbericht und negativer Berichtvergleich umgesetzt. Linux-Docker-Abnahme mit 117 Rust-, acht Browser-, fünf Terminal-Prozess- und drei Berichtvergleichstests sowie nativer Linux-GUI erfolgreich. Frontend-Linting ergänzt und auf eine unterstützte TypeScript-/ESLint-Kombination festgelegt. Windows-spezifische Quellzweige einschließlich Testquellen erfolgreich mit GNU-Ziel cross-kompiliert und gelintet; Konsolenmodus-Rücksetzung und Windows-Zustandspfad-/Hardlink-Schutz vorbereitet.
 
@@ -97,6 +98,8 @@ Der Workflow für Linux-Docker, eine kurzlebige GitHub-hosted Windows-VM und abs
 
 Ergänzungsmeilenstein am 23. November 2026 auf `feature/native-preview`: reguläre, ausdrücklich gewählte Buildvariante mit nativer Ordnerauswahl, freien Scanverzeichnissen und gemeinsamer dauerhafter SQLite-Datenbank für alle Oberflächen umgesetzt. Eigene Report-/Webview-Daten werden vom Scan ausgeschlossen. Linux-Binaries lassen sich aus einem gestoppten Container exportieren; ein Windows-MSVC-Buildskript prüft vorhandene Werkzeuge ohne automatische Installation. Lokaler Windows-Preflight meldet fehlendes Rustup; Windows-Ausführung bleibt offen. 120 Rust-, acht Browser-, fünf bestehende Terminal-Prozess- und drei Berichtvergleichstests sowie native Linux-GUI erfolgreich; zusätzlich reguläre CLI-/TUI-/GUI-Abläufe mit echten Dialogen und Neustart nachgewiesen. Details und WSL-Voraussetzungen: [Native Vorabversion](NATIVE_PREVIEW.md). Kein Remote, Push, PR, Merge oder Release angelegt.
 
+**Abschluss am 3. Dezember 2026:** Nach ausdrücklicher GitHub-Freigabe bestanden im [Gesamtlauf 47155471963](https://github.com/DaniWunderlich/DuplicateHunter/actions/runs/47155471963) Linux mit 141 Rust-Tests und nativer regulärer Anwendung, Windows mit 79 Rust-Tests, CLI/ConPTY/WebView2 sowie der unabhängige Plattformberichtvergleich und `Required checks`. Windows-Präfix-/Allokationsfehler und plattformspezifische Testpfade wurden korrigiert. Die zehn V1-Kriterien sind innerhalb synthetischer Grenzen belegt. Reale USB-/NAS-Fälle, reguläre Windows-Ordnerdialoge/Pfadaktionen, Installer und Lizenzentscheidung bleiben getrennte Punkte. Vollständige Matrix: [ACCEPTANCE.md](ACCEPTANCE.md).
+
 ## Featureabgleich und weitere Produktentwicklung
 
 Am 3. Dezember 2026 wurden die bereitgestellten TreeSize-/DH-Ideen gegen Code, Tests und Dokumentation abgeglichen. Der ursprüngliche Abgleich war eine reine Dokumentationsänderung. Anschließend wurden E01–E06 auf Nutzerauftrag lokal umgesetzt und mit synthetischen Daten unter Linux geprüft. Die [vollständige Matrix](FEATURE_AUDIT.md) unterscheidet nutzbare Funktionen, Teilumsetzungen, fehlende Funktionen und bewusst zurückgestellte bzw. ausgeschlossene Ideen.
@@ -105,7 +108,7 @@ Wesentliche vorhandene Basis: mehrstufige BLAKE3-Erkennung, Hardlink-bereinigtes
 
 E01–E06 ergänzen Quellenübersicht, optionale Blockbelegung, Benutzer-Ausschlüsse und Hash-Mindestgröße, Speicherexplorer, Dateityp-/Altersstatistiken sowie allgemeine Dateisuche. Verbleibende größere Lücken sind Datums-/Attributintervalle und Profile, Historienauswahl/Scanvergleich, CSV/HTML-Reports und Hash-Cache/inkrementelle Scans. Fortschritt ist noch keine Live-Analyse; paralleles Hashing ist noch keine parallele Traversierung. Metadaten-/Namens-Kandidatensuche, einzigartige Dateien und Redundanzmatrix sind zusätzliche offene Analysefunktionen.
 
-Der Nutzer hat **E01–E06** zur lokalen Umsetzung freigegeben und die Windows-Abnahme ausdrücklich vertagt. Diese Etappe ist nun im Code umgesetzt; Bedienung und Grenzen stehen in [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md). Der weitere Plan beginnt mit E07. Die weiteren Slices sind mit Voraussetzungen, Lieferumfang und Abnahmekriterien im [Erweiterungsplan](FEATURE_ROADMAP.md) beschrieben. Auswahl und Dry-Run bleiben lesend; tatsächliche Bereinigung bleibt entsprechend SPEC V3 und wird separat freigegeben. Niedrig priorisierte Remote-/Cloud- und Spezialfunktionen werden nicht zur V1-Pflicht.
+Der Nutzer hatte **E01–E06** bei zunächst vertagter Windows-Abnahme lokal freigegeben; diese Etappe ist umgesetzt. Die spätere GitHub-Freigabe ermöglichte den oben dokumentierten Plattformabschluss. Bedienung und Grenzen stehen in [STORAGE_EXPLORER.md](STORAGE_EXPLORER.md). Der weitere Plan beginnt mit E07. Die weiteren Slices sind mit Voraussetzungen, Lieferumfang und Abnahmekriterien im [Erweiterungsplan](FEATURE_ROADMAP.md) beschrieben. Auswahl und Dry-Run bleiben lesend; tatsächliche Bereinigung bleibt entsprechend SPEC V3 und wird separat freigegeben. Niedrig priorisierte Remote-/Cloud- und Spezialfunktionen werden nicht zur V1-Pflicht.
 
 ## Erforderliche Funktionstests ab Slice 1
 

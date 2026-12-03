@@ -2,7 +2,7 @@
 
 [English](README.en.md)
 
-Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien für Windows und Linux. Eine gemeinsame Rust-Engine versorgt Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`). Bisherige Anwendungsprüfungen laufen unter Linux in Docker; native Windows-Validierung folgt.
+Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien für Windows und Linux. Eine gemeinsame Rust-Engine versorgt Desktop-GUI (Tauri 2 / React), Terminal-TUI (Ratatui) und CLI (`dphunt`). Automatisierte Anwendungsprüfungen laufen isoliert unter Linux in Docker und nativ auf kurzlebigen Windows-VMs.
 
 **Stand:** Rust-Engine, CLI, Terminal-TUI und Desktop-GUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. GUI und TUI bieten Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die GUI ergänzt Hell/Dunkel und Ressourceneinstellungen. V1 liest gescannte Dateien ausschließlich.
 
@@ -32,7 +32,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/test-desktop.ps1
 
 Die GUI läuft dabei auf einer virtuellen Anzeige im Container. Erzeugte Screenshots werden optional nach `.tmp/desktop-screenshots/` kopiert, ohne Host-Mount für die Anwendung. Architektur und Bedienung: [Desktop-GUI](docs/DESKTOP.md).
 
-Prüflauf vom 3. Dezember 2026: 141 Rust-Tests, zwölf Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Linux-Tauri-Integration bestanden. Windows-Cross-Kompilierung und ein Workflow für getrennte Hosted Runner sind vorbereitet und geprüft; der **native Windows-Lauf und die vollständige V1-Abnahme stehen noch aus**. [Abnahmematrix und Plattformnachweise](docs/ACCEPTANCE.md)
+Prüfstand vom 3. Dezember 2026: Unter Linux bestanden 141 Rust-Tests, zwölf Browser-Tests, fünf Terminal-Prozesse, drei Berichtvergleichstests und native Tauri-Integration. Unter Windows bestanden 79 Rust-Tests, native CLI, drei ConPTY-Abläufe und die echte Tauri-/WebView2-GUI. Die CI prüft beide Plattformen und vergleicht ihre unabhängig erzeugten Berichte. Tatsächliche Laufnachweise und verbleibende Grenzen: [Abnahmematrix](docs/ACCEPTANCE.md).
 
 Demo mit künstlichen Dateien scannen und den gespeicherten Report im selben Container auf Englisch laden:
 
@@ -56,7 +56,7 @@ docker compose run --rm --no-deps dev bash /opt/sandbox/tui-demo.sh
 
 Pfeiltasten wählen, Enter öffnet, Tab wechselt Treemap/Duplikatliste, `f` öffnet Filter, F1 die Hilfe und `q` beendet. Mit zusätzlichem `--language en` auf Englisch starten. Alle Tasten und Optionen: [Terminal-TUI](docs/TUI.md).
 
-Die Standardentwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Native Windows-Tests stehen noch aus.
+Die Linux-Standardentwicklungsversion akzeptiert ausschließlich Scanquellen unter `/opt/fixtures` oder `/workspace/fixtures`; eigene Datenbanken liegen unter `/workspace/state`. **Testdaten und Scan-Ergebnisse verschwinden beim Entfernen des Containers.** Die Windows-CI verwendet entsprechend getrennte, run-spezifische Fixture-/State-Verzeichnisse auf einer Wegwerf-VM.
 
 Eine ausdrücklich gebaute [native Vorabversion](docs/NATIVE_PREVIEW.md) ergänzt frei wählbare Verzeichnisse, native Ordnerauswahl und dauerhaft gespeicherte Reports, die CLI, TUI und GUI gemeinsam nutzen. Linux-Binaries lassen sich ohne Host-Toolchain exportieren:
 
@@ -64,7 +64,9 @@ Eine ausdrücklich gebaute [native Vorabversion](docs/NATIVE_PREVIEW.md) ergänz
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/build-native.ps1 -Platform Linux
 ```
 
-Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; eine native Windows-Abnahme bleibt offen. Git-Commits bleiben vorerst lokal.
+Die reguläre Variante lässt sich mit `scripts/test-desktop.ps1 -NativePreview` ebenfalls ausschließlich im isolierten Container mit künstlichen Daten prüfen. Der Windows-Build ist vorbereitet und setzt vorhandene MSVC-/Rust-/Node-Werkzeuge voraus; den tatsächlichen Plattform-Prüfstand dokumentiert die [Abnahmematrix](docs/ACCEPTANCE.md).
+
+Der Erstpush nach `main` ist erfolgt. Weitere Änderungen laufen über Pull Requests mit Linux-/Windows-Tests, Plattformvergleich und Squash-Merge. [CI und Beitragsworkflow](docs/CI.md) beschreiben die Prüfungen und die tarifbedingte Grenze beim Branch-Schutz. [Aktuelle CI-Läufe](https://github.com/DaniWunderlich/DuplicateHunter/actions/workflows/validate.yaml).
 
 [Projektunterlagen und Entwicklungsplan](docs/README.md)
 

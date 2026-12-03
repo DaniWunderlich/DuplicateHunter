@@ -1,6 +1,8 @@
-"""Drive the real Linux WebKit Tauri process using W3C WebDriver, no browser mock."""
-import base64, json, os, pathlib, subprocess, time, urllib.request, urllib.error
-BASE='http://127.0.0.1:4444'
+"""Drive real Tauri/WebKit or Tauri/WebView2 using W3C WebDriver."""
+import base64, hashlib, json, os, pathlib, subprocess, time, urllib.request, urllib.error
+# Talk directly to the native driver. The tauri-driver HTTP proxy keeps pooled
+# connections that WebKitWebDriver can reset; mutations must never be replayed.
+BASE='http://127.0.0.1:'+('4444' if os.name=='nt' else '4445')
 SESSION=None
 APPLICATION=os.environ.get('DH_NATIVE_BINARY','/opt/gui-target/debug/duplicate-hunter-desktop')
 FIXTURE=os.environ.get('DH_NATIVE_FIXTURE','/workspace/fixtures/desktop-demo')
@@ -8,11 +10,24 @@ LARGE_FIXTURE=os.environ.get('DH_LARGE_FIXTURE','/workspace/fixtures/desktop-lar
 ARTIFACTS=pathlib.Path(os.environ.get('DH_ARTIFACTS_DIR','/workspace/screenshots'))
 FORBIDDEN=os.environ.get('WINDIR','/home')
 NATIVE_APP=os.environ.get('DH_NATIVE_APP')=='1'
+def source_manifest():
+    return {str(p):hashlib.sha256(p.read_bytes()).hexdigest()
+            for root in (FIXTURE,LARGE_FIXTURE) for p in pathlib.Path(root).rglob('*') if p.is_file()}
+WINDOWS_SOURCES=source_manifest() if os.name=='nt' else None
+SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{'webkitgtk:browserOptions':{'binary':APPLICATION,'args':[]}}}}
+if os.name=='nt':
+    # Attach to the real, explicitly launched hosted app. This also preserves
+    # its guarded environment and exposes startup errors before WebDriver.
+    SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{
+        'browserName':'webview2','ms:edgeChromium':True,
+        'ms:edgeOptions':{'debuggerAddress':os.environ['DH_NATIVE_DEBUGGER']}
+    }}}
 def request(method, path, data=None):
     body = None if data is None else json.dumps(data).encode()
     req=urllib.request.Request(BASE+path, data=body, method=method, headers={'Content-Type':'application/json'})
     try:
-        with urllib.request.urlopen(req, timeout=30) as response: value=json.load(response)['value']
+        # A first WebView2 environment on a fresh VM can outlast an ordinary IPC call.
+        with urllib.request.urlopen(req, timeout=120 if path=='/session' else 30) as response: value=json.load(response)['value']
     except urllib.error.HTTPError as error:
         raise RuntimeError(error.read().decode()) from error
     return value
@@ -24,7 +39,9 @@ def wait(script):
         try:
             value=execute(script)
             if value: return value
-        except RuntimeError: pass
+        # Only these read-only DOM probes may be repeated after a dropped
+        # keep-alive connection. Mutating IPC/WebDriver requests still fail once.
+        except (RuntimeError, ConnectionError, TimeoutError, urllib.error.URLError): pass
         time.sleep(.1)
     raise AssertionError('Native wait timed out: '+script)
 def click(text):
@@ -33,7 +50,7 @@ def click(text):
 def invoke(command, args):
     return execute('const done=arguments[arguments.length-1]; window.__TAURI_INTERNALS__.invoke(arguments[0],arguments[1]).then(value=>done({value})).catch(error=>done({error:String(error)}));',[command,args],True)
 try:
-    result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}})
+    result=request('POST','/session',SESSION_CAPABILITIES)
     SESSION=result['sessionId']
     wait('return document.querySelector("#roots") !== null && !document.querySelector("#roots").disabled')
     assert not execute('return document.body.textContent.includes("Browser-Testadapter")')
@@ -185,13 +202,16 @@ try:
     if NATIVE_APP:
         request('DELETE',f'/session/{SESSION}')
         SESSION=None
-        result=request('POST','/session',{'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}})
+        result=request('POST','/session',SESSION_CAPABILITIES)
         SESSION=result['sessionId']
         wait('return document.querySelector("#roots") !== null && !document.querySelector("#roots").disabled')
         click('Letzten Scan laden')
         wait('return document.querySelector(".state-pill").textContent === "Abgebrochen"')
         print('PASS: native GUI restart, shared CLI report and directories outside fixture allowlist')
-    print('PASS native Tauri: real WebKit window, scan IPC, progress/completion, treemap, groups, file reveal, SQLite reload, cancellation and access boundaries')
+    if WINDOWS_SOURCES is not None:
+        assert WINDOWS_SOURCES and source_manifest()==WINDOWS_SOURCES, 'Windows GUI source filenames or bytes changed'
+        print('PASS: Windows GUI source filenames and contents unchanged, including cancelled scan')
+    print('PASS native Tauri: real '+('WebView2' if os.name=='nt' else 'WebKit')+' window, scan IPC, progress/completion, treemap, groups, file reveal, SQLite reload, cancellation and access boundaries')
 except Exception:
     if NATIVE_APP and os.name!='nt':
         try:

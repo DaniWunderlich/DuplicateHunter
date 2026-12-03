@@ -202,6 +202,15 @@ pub fn run() {
         .setup(move |app| {
             let window =
                 tauri::WebviewWindowBuilder::from_config(app, &app.config().app.windows[0])?;
+            // Elevated hosted runners cannot pass WebView2 debugging switches
+            // through environment variables on Runtime 150+. Use the native API
+            // only in the guarded, disposable Windows test build.
+            #[cfg(all(windows, feature = "hosted-windows-tests"))]
+            let window = window
+                .data_directory(dh_runtime::sandbox::state_base().join("webview"))
+                .additional_browser_args(
+                    "--remote-debugging-address=127.0.0.1 --remote-debugging-port=9222",
+                );
             let window = if dh_runtime::native::enabled() {
                 // Keep active webview data beside reports so the same scan exclusion covers both.
                 dh_runtime::sandbox::database_path(&desktop_database(), true, Language::De)

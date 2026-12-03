@@ -3,6 +3,36 @@ use dh_core::*;
 use std::{ffi::OsString, fs, os::windows::ffi::OsStringExt, process::Command};
 
 #[test]
+fn ordinary_file_allocation_is_not_its_unaligned_logical_length() {
+    let root = tempfile::tempdir().unwrap();
+    let bytes: Vec<_> = (0..65537).map(|i| (i * 37 + 13) as u8).collect();
+    let path = root.path().join("unaligned.bin");
+    fs::write(&path, &bytes).unwrap();
+    fs::OpenOptions::new()
+        .write(true)
+        .open(&path)
+        .unwrap()
+        .sync_all()
+        .unwrap();
+    let result = scan(
+        &ScanOptions::new(vec![root.path().into()]),
+        &ScanControl::default(),
+    )
+    .unwrap();
+    let file = &result.files[0];
+    assert_eq!(file.size, 65537);
+    assert_eq!(file.storage.sparse, Some(false));
+    assert_eq!(file.storage.compressed, Some(false));
+    let allocated = file.storage.allocated_size.unwrap();
+    assert!(
+        allocated > file.size,
+        "ordinary file allocation: {allocated}"
+    );
+    assert_eq!(allocated % 512, 0);
+    assert_eq!(fs::read(path).unwrap(), bytes);
+}
+
+#[test]
 fn long_native_paths_scan_and_roundtrip_without_truncation() {
     let root = tempfile::tempdir().unwrap();
     let mut directory = fs::canonicalize(root.path()).unwrap();

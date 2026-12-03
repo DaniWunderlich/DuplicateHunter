@@ -21,6 +21,11 @@ pub fn path_without_links(path: &Path) -> io::Result<PathBuf> {
             continue;
         }
         cursor.push(part.as_os_str());
+        // A Windows drive prefix (especially \\?\C:) is not a filesystem
+        // object until its root separator has been appended.
+        if matches!(part, Component::Prefix(_)) {
+            continue;
+        }
         let metadata = fs::symlink_metadata(&cursor)?;
         if is_link(&metadata) {
             return Err(io::Error::new(
@@ -194,23 +199,44 @@ pub(crate) fn storage(file: &File) -> StorageInfo {
             os::windows::{fs::MetadataExt, io::AsRawHandle},
         };
         use windows_sys::Win32::Storage::FileSystem::*;
-        let mut info = MaybeUninit::<FILE_COMPRESSION_INFO>::uninit();
-        // SAFETY: File owns the live handle and info has the required output size.
-        let ok = unsafe {
-            GetFileInformationByHandleEx(
-                file.as_raw_handle(),
-                FileCompressionInfo,
-                info.as_mut_ptr().cast(),
-                std::mem::size_of::<FILE_COMPRESSION_INFO>() as u32,
-            )
-        };
-        let allocated_size = if ok != 0 {
-            // SAFETY: successful query initialised info.
-            u64::try_from(unsafe { info.assume_init() }.CompressedFileSize).ok()
-        } else {
-            None
-        };
         let attributes = file.metadata().ok().map(|m| m.file_attributes());
+        let allocated_size = attributes.and_then(|attributes| {
+            if attributes & (FILE_ATTRIBUTE_SPARSE_FILE | FILE_ATTRIBUTE_COMPRESSED) != 0 {
+                let mut info = MaybeUninit::<FILE_COMPRESSION_INFO>::uninit();
+                // SAFETY: the live file handle and output buffer match this info class.
+                let ok = unsafe {
+                    GetFileInformationByHandleEx(
+                        file.as_raw_handle(),
+                        FileCompressionInfo,
+                        info.as_mut_ptr().cast(),
+                        std::mem::size_of::<FILE_COMPRESSION_INFO>() as u32,
+                    )
+                };
+                if ok == 0 {
+                    return None;
+                }
+                // SAFETY: successful query initialised info.
+                u64::try_from(unsafe { info.assume_init() }.CompressedFileSize).ok()
+            } else {
+                // CompressionInfo returns the logical length for ordinary files,
+                // not their cluster allocation (and misses resident NTFS data).
+                let mut info = MaybeUninit::<FILE_STANDARD_INFO>::uninit();
+                // SAFETY: the live file handle and output buffer match this info class.
+                let ok = unsafe {
+                    GetFileInformationByHandleEx(
+                        file.as_raw_handle(),
+                        FileStandardInfo,
+                        info.as_mut_ptr().cast(),
+                        std::mem::size_of::<FILE_STANDARD_INFO>() as u32,
+                    )
+                };
+                if ok == 0 {
+                    return None;
+                }
+                // SAFETY: successful query initialised info.
+                u64::try_from(unsafe { info.assume_init() }.AllocationSize).ok()
+            }
+        });
         StorageInfo {
             allocated_size,
             sparse: attributes.map(|a| a & FILE_ATTRIBUTE_SPARSE_FILE != 0),

@@ -1,6 +1,6 @@
 # Speicherexplorer, Statistiken und Dateisuche – E01–E06
 
-Stand: 3. Dezember 2026. Die Erweiterungen verwenden die vorhandene Rust-Engine, SQLite und die drei bestehenden Oberflächen. Quellen werden weiterhin ausschließlich gelesen. Die native Windows-Abnahme bleibt auf Nutzerwunsch offen; eine Cross-Kompilierung ist kein Ausführungsnachweis. Aktuelle Prüfergebnisse stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
+Stand: 3. Dezember 2026. Die Erweiterungen verwenden die vorhandene Rust-Engine, SQLite und die drei bestehenden Oberflächen. Quellen werden weiterhin ausschließlich gelesen. Echte Windows-/WebView2-/ConPTY-Läufe sind inzwischen nachgewiesen; Cross-Kompilierung und native Ausführung bleiben getrennte Nachweise. Aktuelle Ergebnisse und verbleibende Praxisgrenzen stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Quellenübersicht und Pfadaktionen
 
@@ -16,7 +16,7 @@ Kopieren eines gespeicherten Pfads funktioniert auch offline. Zum Anzeigen muss 
 
 ## Logische Größe und belegte Bytes
 
-`FileEntry.storage` enthält optionale `allocated_size`, `sparse` und `compressed`. Linux erfasst die vom Dateisystem gemeldeten Blöcke × 512; Sparse-/Kompressionsattribute bleiben dort unbekannt, da sich diese nicht zuverlässig aus einer kleineren Blocksumme ableiten lassen. Windows fragt die belegte Größe am geöffneten Handle über `FileCompressionInfo` ab und erfasst verfügbare Attribute. Fehlende Unterstützung liefert unbekannte Werte.
+`FileEntry.storage` enthält optionale `allocated_size`, `sparse` und `compressed`. Linux erfasst die vom Dateisystem gemeldeten Blöcke × 512; Sparse-/Kompressionsattribute bleiben dort unbekannt, da sich diese nicht zuverlässig aus einer kleineren Blocksumme ableiten lassen. Windows fragt am geöffneten Handle für gewöhnliche Dateien `FileStandardInfo.AllocationSize` ab; `FileCompressionInfo.CompressedFileSize` wird nur für Sparse-/komprimierte Dateien verwendet. Die Kompressionsabfrage allein liefert bei gewöhnlichen Dateien deren logische Länge und wäre als Blockbelegung falsch. Verfügbare Attribute werden getrennt erfasst; fehlende Unterstützung liefert unbekannte Werte.
 
 Die bestehenden `total_bytes` und Treemapflächen bleiben **logische Dateisummen**. Der Explorer ergänzt `allocation.known_bytes` und `allocation.complete`. Innerhalb jedes Verzeichnisbereichs werden bekannte Hardlink-Identitäten einmal gezählt. Daher müssen belegte Bytes benachbarter Verzeichnisse oder Statistikgruppen nicht additiv sein: Dieselbe Identität kann in mehreren Bereichen vorkommen. Eine unvollständige Summe erscheint als bekannte Untergrenze; sie ist keine gemessene Nullbelegung. Bei einer einzelnen Datei bleibt eine bekannte Blockbelegung auch bei unbekannter Identität bekannt, während eine übergeordnete deduplizierte Summe dann unvollständig bleibt.
 

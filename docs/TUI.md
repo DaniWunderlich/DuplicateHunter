@@ -1,6 +1,6 @@
 # Interaktive Terminaloberfläche – Slice 3
 
-Die Ratatui-/Crossterm-TUI verwendet die vorhandene Engine, SQLite-Persistenz und gemeinsame Analyse-/Treemap-Logik. Die nachfolgenden Beispiele betreffen die Linux-Docker-Sandbox. Die ausdrücklich gebaute [native Vorabversion](NATIVE_PREVIEW.md) verwendet frei gewählte Verzeichnisse und dieselbe dauerhafte Datenbank wie GUI und CLI. Ohne Pfadangabe lädt sie den letzten Report und bietet andernfalls die Verzeichniseingabe an. Native Windows-Abnahme bleibt offen.
+Die Ratatui-/Crossterm-TUI verwendet die vorhandene Engine, SQLite-Persistenz und gemeinsame Analyse-/Treemap-Logik. Die nachfolgenden Beispiele betreffen die Linux-Docker-Sandbox. Die ausdrücklich gebaute [native Vorabversion](NATIVE_PREVIEW.md) verwendet frei gewählte Verzeichnisse und dieselbe dauerhafte Datenbank wie GUI und CLI. Ohne Pfadangabe lädt sie den letzten Report und bietet andernfalls die Verzeichniseingabe an. Tatsächliche Windows-ConPTY- und Linux-PTY-Nachweise stehen in [ACCEPTANCE.md](ACCEPTANCE.md).
 
 ## Start
 
