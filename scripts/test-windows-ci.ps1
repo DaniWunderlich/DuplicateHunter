@@ -103,11 +103,10 @@ try {
     $env:DH_NATIVE_BINARY = Join-Path $env:CARGO_TARGET_DIR 'debug/duplicate-hunter-desktop.exe'
     if (-not (Test-Path -LiteralPath $env:DH_NATIVE_BINARY)) { throw 'Native desktop executable is missing.' }
     $env:DH_NATIVE_DEBUGGER = '127.0.0.1:9222'
-    $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $testRoot 'state/webview'
-    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222 --enable-logging --log-file="' + (Join-Path $testRoot 'webview2.log') + '"'
     $application = Start-Process -FilePath $env:DH_NATIVE_BINARY -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $testRoot 'application.log') -RedirectStandardError (Join-Path $testRoot 'application-error.log')
     $debuggerReady = $false
-    for ($attempt = 0; $attempt -lt 150; $attempt++) {
+    $startup = [Diagnostics.Stopwatch]::StartNew()
+    while ($startup.Elapsed.TotalSeconds -lt 60) {
         if ($application.HasExited) { throw "Native application exited at startup: $($application.ExitCode). $(Get-Content -Raw -LiteralPath (Join-Path $testRoot 'application-error.log'))" }
         try {
             $version = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/version' -TimeoutSec 2
