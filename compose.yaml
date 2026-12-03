@@ -13,7 +13,7 @@ services:
     cap_drop: [ALL]
     security_opt: ["no-new-privileges:true"]
     init: true
-    cpus: 4
+    cpus: ${DH_SANDBOX_CPUS:-4}
     mem_limit: 4g
     pids_limit: 256
     shm_size: 256m
