@@ -40,6 +40,7 @@ function Assert-MicrosoftSignature([string]$path) {
 }
 Push-Location $projectRoot
 $driver = $null
+$application = $null
 try {
     # Edge Stable is not a WebView2 Runtime. Prepare only this disposable VM.
     $runtimeVersion = Get-WebViewVersion
@@ -99,11 +100,22 @@ try {
     Check-Exit 'Isolated Windows application build'
     cargo clippy --workspace --all-targets --all-features --locked -- -D warnings
     Check-Exit 'Native Windows Clippy'
-    cargo install tauri-driver --version 2.1.0 --locked
-    Check-Exit 'Pinned native desktop driver'
     $env:DH_NATIVE_BINARY = Join-Path $env:CARGO_TARGET_DIR 'debug/duplicate-hunter-desktop.exe'
-    $driverCommand = (Get-Command tauri-driver).Source
-    $driver = Start-Process -FilePath $driverCommand -ArgumentList @('--native-driver',('"'+$edgeDriver+'"')) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $testRoot 'tauri-driver.log') -RedirectStandardError (Join-Path $testRoot 'tauri-driver-error.log')
+    if (-not (Test-Path -LiteralPath $env:DH_NATIVE_BINARY)) { throw 'Native desktop executable is missing.' }
+    $env:DH_NATIVE_DEBUGGER = '127.0.0.1:9222'
+    $env:WEBVIEW2_USER_DATA_FOLDER = Join-Path $testRoot 'state/webview'
+    $env:WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = '--remote-debugging-port=9222 --enable-logging --log-file="' + (Join-Path $testRoot 'webview2.log') + '"'
+    $application = Start-Process -FilePath $env:DH_NATIVE_BINARY -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $testRoot 'application.log') -RedirectStandardError (Join-Path $testRoot 'application-error.log')
+    $debuggerReady = $false
+    for ($attempt = 0; $attempt -lt 150; $attempt++) {
+        if ($application.HasExited) { throw "Native application exited at startup: $($application.ExitCode). $(Get-Content -Raw -LiteralPath (Join-Path $testRoot 'application-error.log'))" }
+        try {
+            $version = Invoke-RestMethod -Uri 'http://127.0.0.1:9222/json/version' -TimeoutSec 2
+            if ($version.webSocketDebuggerUrl) { $debuggerReady = $true; break }
+        } catch { Start-Sleep -Milliseconds 200 }
+    }
+    if (-not $debuggerReady) { throw 'Native WebView2 debugging endpoint did not become ready.' }
+    $driver = Start-Process -FilePath $edgeDriver -ArgumentList @('--port=4444','--verbose',('--log-path="'+(Join-Path $testRoot 'webdriver.log')+'"')) -PassThru -WindowStyle Hidden -RedirectStandardOutput (Join-Path $testRoot 'webdriver-output.log') -RedirectStandardError (Join-Path $testRoot 'webdriver-error.log')
     for ($attempt = 0; $attempt -lt 100; $attempt++) {
         try { $connection = [Net.Sockets.TcpClient]::new('127.0.0.1',4444); $connection.Dispose(); break } catch { Start-Sleep -Milliseconds 100 }
     }
@@ -130,6 +142,7 @@ catch {
 }
 finally {
     if ($driver -and -not $driver.HasExited) { Stop-Process -Id $driver.Id -ErrorAction SilentlyContinue }
+    if ($application -and -not $application.HasExited) { Stop-Process -Id $application.Id -ErrorAction SilentlyContinue }
     Pop-Location
     # Keep the synthetic evidence for artifact upload. The hosted VM is discarded
     # after the job; no recursive deletion or persistent runner is used here.
