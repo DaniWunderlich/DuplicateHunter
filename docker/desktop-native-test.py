@@ -1,6 +1,8 @@
-"""Drive the real Linux WebKit Tauri process using W3C WebDriver, no browser mock."""
-import base64, json, os, pathlib, subprocess, time, urllib.request, urllib.error
-BASE='http://127.0.0.1:4444'
+"""Drive real Tauri/WebKit or Tauri/WebView2 using W3C WebDriver."""
+import base64, hashlib, json, os, pathlib, subprocess, time, urllib.request, urllib.error
+# Talk directly to the native driver. The tauri-driver HTTP proxy keeps pooled
+# connections that WebKitWebDriver can reset; mutations must never be replayed.
+BASE='http://127.0.0.1:'+('4444' if os.name=='nt' else '4445')
 SESSION=None
 APPLICATION=os.environ.get('DH_NATIVE_BINARY','/opt/gui-target/debug/duplicate-hunter-desktop')
 FIXTURE=os.environ.get('DH_NATIVE_FIXTURE','/workspace/fixtures/desktop-demo')
@@ -8,7 +10,11 @@ LARGE_FIXTURE=os.environ.get('DH_LARGE_FIXTURE','/workspace/fixtures/desktop-lar
 ARTIFACTS=pathlib.Path(os.environ.get('DH_ARTIFACTS_DIR','/workspace/screenshots'))
 FORBIDDEN=os.environ.get('WINDIR','/home')
 NATIVE_APP=os.environ.get('DH_NATIVE_APP')=='1'
-SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{'tauri:options':{'application':APPLICATION}}}}
+def source_manifest():
+    return {str(p):hashlib.sha256(p.read_bytes()).hexdigest()
+            for root in (FIXTURE,LARGE_FIXTURE) for p in pathlib.Path(root).rglob('*') if p.is_file()}
+WINDOWS_SOURCES=source_manifest() if os.name=='nt' else None
+SESSION_CAPABILITIES={'capabilities':{'alwaysMatch':{'webkitgtk:browserOptions':{'binary':APPLICATION,'args':[]}}}}
 if os.name=='nt':
     # Attach to the real, explicitly launched hosted app. This also preserves
     # its guarded environment and exposes startup errors before WebDriver.
@@ -202,7 +208,10 @@ try:
         click('Letzten Scan laden')
         wait('return document.querySelector(".state-pill").textContent === "Abgebrochen"')
         print('PASS: native GUI restart, shared CLI report and directories outside fixture allowlist')
-    print('PASS native Tauri: real WebKit window, scan IPC, progress/completion, treemap, groups, file reveal, SQLite reload, cancellation and access boundaries')
+    if WINDOWS_SOURCES is not None:
+        assert WINDOWS_SOURCES and source_manifest()==WINDOWS_SOURCES, 'Windows GUI source filenames or bytes changed'
+        print('PASS: Windows GUI source filenames and contents unchanged, including cancelled scan')
+    print('PASS native Tauri: real '+('WebView2' if os.name=='nt' else 'WebKit')+' window, scan IPC, progress/completion, treemap, groups, file reveal, SQLite reload, cancellation and access boundaries')
 except Exception:
     if NATIVE_APP and os.name!='nt':
         try:
