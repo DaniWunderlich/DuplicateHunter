@@ -40,7 +40,7 @@ fn scan_roundtrips_through_normalised_tables_and_readonly_report() {
         connection
             .query_row("PRAGMA user_version", [], |r| r.get::<_, i64>(0))
             .unwrap(),
-        1
+        2
     );
     assert_eq!(
         connection

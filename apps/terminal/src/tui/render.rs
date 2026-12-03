@@ -563,5 +563,7 @@ fn file_status(app: &TuiApp, status: dh_core::FileStatus) -> &'static str {
         FileStatus::Unreadable => text(app.language, "Nicht lesbar", "Unreadable"),
         FileStatus::Changed => text(app.language, "Verändert", "Changed"),
         FileStatus::Cancelled => text(app.language, "Abgebrochen", "Cancelled"),
+        FileStatus::BelowMinimum => text(app.language, "Unter Hash-Mindestgröße", "Below hashing minimum"),
+        FileStatus::HardlinkAlias => text(app.language, "Hardlink-Fundort ausgelassen", "Hardlink alias omitted"),
     }
 }

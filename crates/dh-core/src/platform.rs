@@ -1,4 +1,4 @@
-use crate::FileIdentity;
+use crate::{FileIdentity, StorageInfo};
 #[cfg(not(target_os = "linux"))]
 use std::fs::OpenOptions;
 use std::{
@@ -169,6 +169,53 @@ pub fn file_link_count(file: &File) -> io::Result<u64> {
         }
         // SAFETY: successful call above initialised the struct.
         Ok(u64::from(unsafe { info.assume_init() }.nNumberOfLinks))
+    }
+}
+
+pub(crate) fn storage(file: &File) -> StorageInfo {
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::MetadataExt;
+        let Ok(metadata) = file.metadata() else {
+            return StorageInfo::default();
+        };
+        let allocated_size = metadata.blocks().checked_mul(512);
+        StorageInfo {
+            allocated_size,
+            // Block allocation alone cannot distinguish holes from compression/reflinks.
+            sparse: None,
+            compressed: None,
+        }
+    }
+    #[cfg(windows)]
+    {
+        use std::{
+            mem::MaybeUninit,
+            os::windows::{fs::MetadataExt, io::AsRawHandle},
+        };
+        use windows_sys::Win32::Storage::FileSystem::*;
+        let mut info = MaybeUninit::<FILE_COMPRESSION_INFO>::uninit();
+        // SAFETY: File owns the live handle and info has the required output size.
+        let ok = unsafe {
+            GetFileInformationByHandleEx(
+                file.as_raw_handle(),
+                FileCompressionInfo,
+                info.as_mut_ptr().cast(),
+                std::mem::size_of::<FILE_COMPRESSION_INFO>() as u32,
+            )
+        };
+        let allocated_size = if ok != 0 {
+            // SAFETY: successful query initialised info.
+            u64::try_from(unsafe { info.assume_init() }.CompressedFileSize).ok()
+        } else {
+            None
+        };
+        let attributes = file.metadata().ok().map(|m| m.file_attributes());
+        StorageInfo {
+            allocated_size,
+            sparse: attributes.map(|a| a & FILE_ATTRIBUTE_SPARSE_FILE != 0),
+            compressed: attributes.map(|a| a & FILE_ATTRIBUTE_COMPRESSED != 0),
+        }
     }
 }
 

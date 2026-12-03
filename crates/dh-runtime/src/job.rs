@@ -175,6 +175,7 @@ fn execute(
                     workers: config.workers,
                     max_open_files: config.max_open_files,
                     excluded_paths: sandbox::scan_exclusions()?,
+                    ..ScanOptions::new(Vec::new())
                 },
                 token,
             )?;

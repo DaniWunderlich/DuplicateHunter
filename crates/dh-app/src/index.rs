@@ -7,6 +7,8 @@ use std::{
 
 pub struct ScanIndex {
     pub(crate) scan_id: String,
+    pub(crate) completed_at: String,
+    pub(crate) settings: dh_core::ScanSettings,
     pub(crate) status: ScanStatus,
     pub(crate) savings_complete: bool,
     pub(crate) errors: Vec<dh_core::ScanIssue>,
@@ -21,7 +23,7 @@ pub struct ScanIndex {
 impl ScanIndex {
     /// Build solely from a saved snapshot. No filesystem or database access.
     pub fn new(scan: &ScanResult) -> Result<Self, AnalysisError> {
-        if scan.schema_version != 1 || scan.roots.is_empty() {
+        if !(1..=2).contains(&scan.schema_version) || scan.roots.is_empty() {
             return Err(invalid("unsupported schema or missing roots"));
         }
         let mut roots: Vec<PathBuf> = scan
@@ -50,6 +52,8 @@ impl ScanIndex {
         };
         let mut index = Self {
             scan_id: scan.id.clone(),
+            completed_at: scan.completed_at.clone(),
+            settings: scan.settings.clone(),
             status: scan.status,
             savings_complete: scan.savings_complete,
             errors: scan.errors.clone(),

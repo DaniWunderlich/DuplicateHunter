@@ -79,6 +79,8 @@ pub enum FileStatus {
     Unreadable,
     Changed,
     Cancelled,
+    BelowMinimum,
+    HardlinkAlias,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -104,6 +106,8 @@ pub struct FileEntry {
     pub path: NativePath,
     pub name: NativePath,
     pub size: u64,
+    #[serde(default)]
+    pub storage: StorageInfo,
     /// Nanoseconds since Unix epoch, signed decimal, preserving full precision.
     pub modified_at: Option<String>,
     pub filesystem_identity: Option<FileIdentity>,
@@ -111,6 +115,21 @@ pub struct FileEntry {
     pub full_hash: Option<String>,
     pub status: FileStatus,
     pub error: Option<ScanIssue>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StorageInfo {
+    pub allocated_size: Option<u64>,
+    pub sparse: Option<bool>,
+    pub compressed: Option<bool>,
+}
+
+#[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(default)]
+pub struct ScanSettings {
+    pub excluded_paths: Vec<NativePath>,
+    pub min_duplicate_size: u64,
+    pub ignore_hardlink_aliases: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -148,6 +167,8 @@ pub struct ScanStats {
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ScanResult {
     pub schema_version: u32,
+    #[serde(default)]
+    pub settings: ScanSettings,
     pub id: String,
     pub requested_roots: Vec<NativePath>,
     pub roots: Vec<NativePath>,

@@ -1,0 +1,4 @@
+ALTER TABLE scans ADD COLUMN settings_json TEXT NOT NULL DEFAULT '{}';
+ALTER TABLE files ADD COLUMN storage_json TEXT NOT NULL DEFAULT '{}';
+CREATE TABLE IF NOT EXISTS preferences (key TEXT PRIMARY KEY, value_json TEXT NOT NULL);
+PRAGMA user_version = 2;

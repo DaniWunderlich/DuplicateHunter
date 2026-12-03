@@ -5,13 +5,38 @@ use std::{error::Error, path::Path, time::Duration};
 
 pub type DataResult<T> = Result<T, Box<dyn Error + Send + Sync>>;
 const APPLICATION_ID: i64 = 0x44504831;
-const VERSION: i64 = 1;
+const VERSION: i64 = 2;
 
 pub struct Database {
     connection: Connection,
 }
 
 impl Database {
+    pub fn preference<T: DeserializeOwned>(&self, key: &str) -> DataResult<Option<T>> {
+        let exists: bool = self.connection.query_row(
+            "SELECT EXISTS(SELECT 1 FROM sqlite_schema WHERE name='preferences' AND type='table')",
+            [],
+            |r| r.get(0),
+        )?;
+        if !exists {
+            return Ok(None);
+        }
+        let value: Option<String> = self
+            .connection
+            .query_row(
+                "SELECT value_json FROM preferences WHERE key=?1",
+                [key],
+                |r| r.get(0),
+            )
+            .optional()?;
+        value
+            .map(|s| serde_json::from_str(&s).map_err(Into::into))
+            .transpose()
+    }
+    pub fn set_preference(&mut self, key: &str, value: &impl Serialize) -> DataResult<()> {
+        self.connection.execute("INSERT INTO preferences(key,value_json) VALUES(?1,?2) ON CONFLICT(key) DO UPDATE SET value_json=excluded.value_json", params![key,encode(value)?])?;
+        Ok(())
+    }
     /// Own application data only. The caller must keep this path outside scan roots.
     pub fn open(path: &Path) -> DataResult<Self> {
         let mut connection = Connection::open(path)?;
@@ -35,8 +60,13 @@ impl Database {
             transaction.execute_batch(include_str!("../migrations/0001_initial.sql"))?;
             transaction.pragma_update(None, "application_id", APPLICATION_ID)?;
             transaction.commit()?;
-        } else if version != VERSION || app != APPLICATION_ID {
+        } else if !(1..=VERSION).contains(&version) || app != APPLICATION_ID {
             return Err("unsupported database version or application".into());
+        }
+        if version <= 1 {
+            let transaction = connection.transaction()?;
+            transaction.execute_batch(include_str!("../migrations/0002_storage_settings.sql"))?;
+            transaction.commit()?;
         }
         Ok(Self { connection })
     }
@@ -49,19 +79,19 @@ impl Database {
         connection.busy_timeout(Duration::from_secs(5))?;
         let version: i64 = connection.pragma_query_value(None, "user_version", |r| r.get(0))?;
         let app: i64 = connection.pragma_query_value(None, "application_id", |r| r.get(0))?;
-        if version != VERSION || app != APPLICATION_ID {
+        if !(1..=VERSION).contains(&version) || app != APPLICATION_ID {
             return Err("unsupported database version or application".into());
         }
         Ok(Self { connection })
     }
 
     pub fn save(&mut self, scan: &ScanResult) -> DataResult<()> {
-        if scan.schema_version != 1 {
+        if !(1..=2).contains(&scan.schema_version) {
             return Err("unsupported result schema".into());
         }
         let tx = self.connection.transaction()?;
         tx.execute(
-            "INSERT INTO scans VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+            "INSERT INTO scans VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
             params![
                 scan.id,
                 scan.started_at,
@@ -73,7 +103,8 @@ impl Database {
                 scan.duplicate_bytes.to_string(),
                 scan.potential_savings.to_string(),
                 scan.savings_complete,
-                encode(&scan.stats)?
+                encode(&scan.stats)?,
+                encode(&scan.settings)?
             ],
         )?;
         for (kind, roots) in [
@@ -95,7 +126,7 @@ impl Database {
         }
         for file in &scan.files {
             tx.execute(
-                "INSERT INTO files VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11)",
+                "INSERT INTO files VALUES (?1,?2,?3,?4,?5,?6,?7,?8,?9,?10,?11,?12)",
                 params![
                     scan.id,
                     signed(file.id)?,
@@ -107,7 +138,8 @@ impl Database {
                     file.partial_hash,
                     file.full_hash,
                     encode(&file.status)?,
-                    encode_option(&file.error)?
+                    encode_option(&file.error)?,
+                    encode(&file.storage)?
                 ],
             )?;
         }
@@ -164,6 +196,7 @@ impl Database {
             .query_row("SELECT * FROM scans WHERE id=?1", [&id], |r| {
                 Ok(ScanResult {
                     schema_version: r.get("schema_version")?,
+                    settings: json_or_default(r, "settings_json")?,
                     id: r.get("id")?,
                     requested_roots: Vec::new(),
                     roots: Vec::new(),
@@ -213,6 +246,7 @@ impl Database {
                     path: json(r, "path_json")?,
                     name: json(r, "name_json")?,
                     size: number(r, "size")?,
+                    storage: json_or_default(r, "storage_json")?,
                     modified_at: r.get("modified_at")?,
                     filesystem_identity: optional_json(r, "identity_json")?,
                     partial_hash: r.get("partial_hash")?,
@@ -255,6 +289,17 @@ impl Database {
             .query_map([&id], |r| json(r, "issue_json"))?
             .collect::<Result<_, _>>()?;
         Ok(Some(scan))
+    }
+}
+
+fn json_or_default<T: DeserializeOwned + Default>(
+    row: &Row<'_>,
+    name: &str,
+) -> rusqlite::Result<T> {
+    match row.as_ref().column_index(name) {
+        Ok(_) => json(row, name),
+        Err(rusqlite::Error::InvalidColumnName(_)) => Ok(T::default()),
+        Err(error) => Err(error),
     }
 }
 

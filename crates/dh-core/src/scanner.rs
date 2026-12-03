@@ -24,6 +24,8 @@ pub struct ScanOptions {
     pub max_open_files: usize,
     /// Application-owned directories omitted from traversal (not user content).
     pub excluded_paths: Vec<PathBuf>,
+    pub min_duplicate_size: u64,
+    pub ignore_hardlink_aliases: bool,
 }
 
 impl ScanOptions {
@@ -33,6 +35,8 @@ impl ScanOptions {
             workers: 4,
             max_open_files: 4,
             excluded_paths: Vec::new(),
+            min_duplicate_size: 0,
+            ignore_hardlink_aliases: false,
         }
     }
 }
@@ -194,12 +198,14 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
             if !metadata.is_file() {
                 continue;
             }
-            let opened = platform::open_readonly(path).and_then(|file| Snapshot::from_file(&file));
-            let (snapshot, error) = match opened {
-                Ok(snapshot) => (snapshot, None),
+            let opened = platform::open_readonly(path)
+                .and_then(|file| Ok((Snapshot::from_file(&file)?, platform::storage(&file))));
+            let (snapshot, storage, error) = match opened {
+                Ok((snapshot, storage)) => (snapshot, storage, None),
                 Err(error) => (
                     Snapshot::from_metadata(&metadata, None)
                         .map_err(|e| ScanError::WorkerPool(e.to_string()))?,
+                    StorageInfo::default(),
                     Some(issue(path, IssueKind::Io, error)),
                 ),
             };
@@ -214,6 +220,7 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
                 path: native.clone(),
                 name: NativePath::new(std::path::Path::new(path.file_name().unwrap_or_default())),
                 size: snapshot.size,
+                storage,
                 modified_at: snapshot.modified.map(timestamp),
                 filesystem_identity: snapshot.identity.clone(),
                 partial_hash: None,
@@ -238,14 +245,31 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
     for (index, candidate) in candidates.iter_mut().enumerate() {
         candidate.entry.id = index as u64 + 1;
     }
+    let mut identities = HashSet::new();
+    for candidate in &mut candidates {
+        if candidate.entry.error.is_some() {
+            continue;
+        }
+        if candidate.entry.size < options.min_duplicate_size {
+            candidate.entry.status = FileStatus::BelowMinimum;
+        } else if options.ignore_hardlink_aliases
+            && candidate
+                .entry
+                .filesystem_identity
+                .as_ref()
+                .is_some_and(|id| !identities.insert(id.clone()))
+        {
+            candidate.entry.status = FileStatus::HardlinkAlias;
+        }
+    }
     let mut sizes = BTreeMap::<u64, usize>::new();
     for candidate in &candidates {
-        if candidate.entry.error.is_none() {
+        if candidate.entry.status == FileStatus::Discovered {
             *sizes.entry(candidate.entry.size).or_default() += 1;
         }
     }
     for candidate in &mut candidates {
-        if candidate.entry.error.is_none() && sizes[&candidate.entry.size] == 1 {
+        if candidate.entry.status == FileStatus::Discovered && sizes[&candidate.entry.size] == 1 {
             candidate.entry.status = FileStatus::UniqueSize;
         }
     }
@@ -362,6 +386,9 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
         checked_sum(duplicate_groups.iter().filter_map(|g| g.potential_savings))?;
     let savings_complete = errors.is_empty()
         && !control.is_cancelled()
+        && !candidates
+            .iter()
+            .any(|c| c.entry.status == FileStatus::BelowMinimum)
         && duplicate_groups
             .iter()
             .all(|g| g.potential_savings.is_some());
@@ -386,7 +413,12 @@ pub fn scan(options: &ScanOptions, control: &ScanControl) -> Result<ScanResult, 
         "scan finished"
     );
     Ok(ScanResult {
-        schema_version: 1,
+        schema_version: 2,
+        settings: ScanSettings {
+            excluded_paths: excluded.iter().map(|p| NativePath::new(p)).collect(),
+            min_duplicate_size: options.min_duplicate_size,
+            ignore_hardlink_aliases: options.ignore_hardlink_aliases,
+        },
         id,
         requested_roots: options.roots.iter().map(|p| NativePath::new(p)).collect(),
         roots: disjoint.iter().map(|p| NativePath::new(p)).collect(),

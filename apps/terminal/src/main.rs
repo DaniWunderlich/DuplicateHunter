@@ -443,6 +443,7 @@ fn run(matches: &clap::ArgMatches, language: Language) -> AppResult<u8> {
                     .get_one::<u16>("max-open-files")
                     .expect("default file limit"),
             ),
+            ..ScanOptions::new(Vec::new())
         },
         &control,
     ) {
