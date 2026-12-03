@@ -21,6 +21,7 @@ Squash-Merge ist aktiviert; Merge-Commits und Rebase-Merges sind deaktiviert. Ge
 ## Isolation, Berechtigungen und Nachweise
 
 - Jeder Linux-Anwendungslauf verwendet künstliche Dateien in einem Non-root-Wegwerfcontainer: schreibgeschütztes Root-Dateisystem, keine Host-Mounts, persistenten Volumes, veröffentlichten Ports oder Runtime-Netzwerkverbindungen.
+- Die CI setzt `DH_SANDBOX_CPUS=2`, passend zum privaten Standardrunner. Lokal bleibt das Compose-Limit ohne diese Variable bei vier CPUs; das Speicherlimit bleibt in beiden Fällen bei 4 GiB.
 - Windows-Tests akzeptieren ausschließlich die ausdrücklich gekennzeichnete GitHub-hosted VM mit run-spezifischen Fixture-/State-Verzeichnissen. Persönliche Hosts und Self-hosted Runner werden vor Setup/App-Start abgewiesen. Die tatsächliche Isolation liefert die wegwerfbare VM.
 - Toolchain und Paketversionen bleiben festgelegt; die GitHub-Actions-Schritte sind auf geprüfte Commit-SHAs gepinnt. Checkout speichert keine Zugangsdaten, das Workflow-Token hat ausschließlich `contents: read`. Es werden keine Repository-Secrets benötigt und keine PR-Texte als Shellcode ausgewertet.
 - Plattformberichte, synthetische Screenshots und Diagnose-Logs werden als Actions-Artefakte drei Tage aufbewahrt. Fehlerdiagnosen werden auch bei fehlgeschlagenen Jobs hochgeladen, soweit sie bereits erzeugt wurden.
