@@ -7,6 +7,7 @@
 - [Erweiterungsplan in Slices](FEATURE_ROADMAP.md) – priorisierte V2-Erweiterungen, Bereinigungsplanung, getrennte V3-Ausführung und optionale Ideen
 - [Speicherexplorer E01–E06](STORAGE_EXPLORER.md) – Quellenwahl, belegte Bytes, Scanoptionen, Baum/Rangliste, Statistiken und allgemeine Dateisuche
 - [Lokale Entwicklung](DEVELOPMENT.md) – Docker-Sandbox, Werkzeuge und Grenzen
+- [GitHub-CI und Beitragsworkflow](CI.md) – PR-/Push-Prüfungen, Pflichtstatus, Artefakte und isolierte Hosted-Runner
 - [Engine, CLI und Persistenz](SCANNING.md) – Datenmodell, Aufrufe, Exit-Codes und Prüfgrenzen
 - [Gemeinsame Analyse und Treemap](ANALYSIS.md) – Filtersemantik, Navigation, View-Modelle und Layout
 - [Terminal-TUI](TUI.md) – interaktive Demo, Tastaturbedienung, Hintergrundjobs und Terminaltests
