@@ -22,7 +22,7 @@ fn run(root: &Path) -> ScanResult {
     .unwrap()
 }
 fn fixture() -> TempDir {
-    tempfile::tempdir().unwrap()
+    tempfile::tempdir_in(fs::canonicalize(std::env::temp_dir()).unwrap()).unwrap()
 }
 
 fn modify_detectably(path: &Path, bytes: &[u8]) {
