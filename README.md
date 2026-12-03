@@ -6,6 +6,46 @@ Lokale Anwendung zum Erkennen und Visualisieren identischer Dateien für Windows
 
 **Stand:** Rust-Engine, CLI, Terminal-TUI und Desktop-GUI sind in der Docker-Sandbox implementiert: mehrstufige BLAKE3-Erkennung, Hardlinks, Deutsch/Englisch, Text-/JSON-Ausgabe und SQLite-Reports. GUI und TUI bieten Treemap, Duplikatliste, Suche, Filter und verknüpfte Navigation über die gemeinsame Anwendungslogik. Die GUI ergänzt Hell/Dunkel und Ressourceneinstellungen. V1 liest gescannte Dateien ausschließlich.
 
+## Screenshots
+
+Beide Oberflächen zeigen einen Scan mit synthetischen Beispieldateien.
+
+### Desktop-GUI
+
+**Treemap mit Speicherverbrauch nach Verzeichnis**
+
+![Treemap mit Speicherverbrauch nach Verzeichnis](docs/screenshots/gui-treemap.png)
+
+**Duplikatgruppen mit Filtern und Einsparpotenzial**
+
+![Duplikatgruppen mit Filtern und Einsparpotenzial](docs/screenshots/gui-duplicates.png)
+
+**Dateisuche im Speicherexplorer mit Suchtext und Wildcard**
+
+![Dateisuche im Speicherexplorer mit Suchtext und Wildcard](docs/screenshots/gui-file-search.png)
+
+**Dateialter und Speicheranteile im Speicherexplorer**
+
+![Dateialter und Speicheranteile im Speicherexplorer](docs/screenshots/gui-file-age.png)
+
+### Terminal-TUI
+
+**Treemap mit Verzeichnissen und Duplikatanteilen**
+
+![Treemap mit Verzeichnissen und Duplikatanteilen](docs/screenshots/tui-treemap.jpg)
+
+**Duplikatgruppen mit Fundorten und BLAKE3-Hash**
+
+![Duplikatgruppen mit Fundorten und BLAKE3-Hash](docs/screenshots/tui-duplicates.jpg)
+
+**Filterdialog für Suchtext, Mindestgröße, Dateiendung und Verzeichnis**
+
+![Filterdialog für Suchtext, Mindestgröße, Dateiendung und Verzeichnis](docs/screenshots/tui-filters.jpg)
+
+**Speicherverbrauch und Dateianzahl nach Dateityp**
+
+![Speicherverbrauch und Dateianzahl nach Dateityp](docs/screenshots/tui-file-types.jpg)
+
 ## Entwicklung
 
 Benötigt werden Git und Docker Desktop mit Linux-Containern sowie Docker Compose. Rust, Node.js, SQLite und Linux-GUI-Bibliotheken werden im Entwicklungsimage bereitgestellt; eine Installation auf dem Host ist dafür nicht erforderlich.
